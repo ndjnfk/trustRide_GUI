@@ -76,7 +76,6 @@ export class Dashboard implements OnDestroy {
       'stylesheet'
     )
 
-    this.startNotice();
     this.checkPendingReviews();
   }
 
