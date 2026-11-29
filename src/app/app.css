@@ -116,3 +116,19 @@
 ::ng-deep .snack-center .mat-mdc-snack-bar-action {
   margin: 0 !important;
 }
+
+/* Floating Group Chat button (pehle yahan assistant ka 💬 tha) */
+.gc-fab {
+  position: fixed; right: 20px; bottom: 84px; z-index: 1050;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #0057ff; color: #fff; text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 87, 255, 0.4); transition: transform 0.15s;
+}
+.gc-fab:hover { transform: scale(1.06); color: #fff; }
+.gc-fab__badge {
+  position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px; background: #ef4444; color: #fff; border: 2px solid #fff;
+  font-size: 12px; font-weight: 800; font-style: normal; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}

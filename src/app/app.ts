@@ -7,6 +7,7 @@ import {
   NavigationStart,
   Router,
   RouterOutlet,
+  RouterLink,
 } from '@angular/router';
 import { Header } from './components/header/header';
 import { Footer } from './components/footer/footer';
@@ -16,13 +17,13 @@ import { AsyncPipe } from '@angular/common';
 import { filter } from 'rxjs/operators'
 import { HealthComponent } from './components/health/health';
 import { Charts } from './components/charts/charts';
+import { GroupChatUnread } from './services/group-chat-unread';
 import { CartFab } from './marketplace-components/cart-fab/cart-fab';
-import { ChatbotWidget } from './components/chatbot-widget/chatbot-widget';
 
 
 @Component({
   selector: 'app-root',
-    imports: [CommonModule,AsyncPipe, RouterOutlet,Header,Footer,CartFab,ChatbotWidget],
+    imports: [CommonModule,AsyncPipe, RouterOutlet, RouterLink, Header,Footer,CartFab],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -31,6 +32,7 @@ export class App {
  isAdminRoute = true
  isMarketplaceRoute = false
  isChatThreadRoute = false
+ isGroupChatRoute = false
   // Signal copy of isAdminRoute — body class effect ke liye (admin panel par
   // limited mode kabhi apply nahi hota, chahe admin ka user account locked ho).
   private readonly adminRoute = signal(true)
@@ -40,10 +42,12 @@ export class App {
   private appMode = inject(AppModeService);
   private platformId = inject(PLATFORM_ID);
   private injector = inject(Injector);
+  protected groupUnread = inject(GroupChatUnread);
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
 
+    this.groupUnread.start();
     this.resumeLiveTracking();
     this.syncPushNotifications();
 
@@ -54,15 +58,23 @@ export class App {
       document.body.classList.toggle(AppModeService.BODY_CLASS, on);
     });
 
+    // Group chat chunk pehle se download kar lo (idle me) — khulte hi turant dikhe, loader ki zaroorat nahi
+    const idle = (window as any).requestIdleCallback || ((fn: () => void) => setTimeout(fn, 2500));
+    idle(() => { import('./components/group-chat/group-chat').catch(() => {}); });
+
+    // Router loader: /group-chat par nahi (wahan page apna cache turant dikhata hai).
+    // navLoader flag — jo show nahi hua uska hide() dusre pending request ka count na ghataye.
+    let navLoader = false;
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
-        this.loader.show();
+        if (navLoader) { this.loader.hide(); navLoader = false; }
+        if (!event.url.startsWith('/group-chat')) { this.loader.show(); navLoader = true; }
       } else if (
         event instanceof NavigationEnd ||
         event instanceof NavigationCancel ||
         event instanceof NavigationError
       ) {
-        this.loader.hide();
+        if (navLoader) { this.loader.hide(); navLoader = false; }
       }
     });
   }
@@ -110,6 +122,7 @@ ngOnInit() {
         // A single chat conversation (/chat/:threadId) has its own composer send
         // button; hide the floating assistant here so the two don't overlap on mobile.
         this.isChatThreadRoute = url.startsWith('/chat/')
+        this.isGroupChatRoute = url.startsWith('/group-chat')
       })
 
     // Push notification click — firebase-messaging-sw.js alag scope par hai, tab ko

@@ -1,0 +1,258 @@
+<div class="gc-page">
+  <div class="gc">
+    <!-- top bar -->
+    <header class="gc-top">
+      <div class="gc-top__title">
+        <h1>{{ me().room?.name || 'TrustRide Chat' }}</h1>
+        <p>{{ subtitle() }}</p>
+      </div>
+      <button type="button" class="gc-icon-btn" aria-label="Menu" (click)="menuOpen.set(!menuOpen()); $event.stopPropagation()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      @if (menuOpen()) {
+        <div class="gc-backdrop" (click)="menuOpen.set(false)"></div>
+        <div class="gc-menu" role="menu">
+          @if (!me().logged_in) { <button type="button" (click)="goLogin()">🔑 Log in</button> }
+          @if (me().is_member) { <button type="button" class="danger" (click)="leaveGroup()">🚪 Leave group</button> }
+          @if (me().reason === 'LEFT') { <button type="button" (click)="joinGroup()">➕ Join group</button> }
+          <button type="button" (click)="refresh()">🔄 Refresh</button>
+        </div>
+      }
+    </header>
+
+    @if (!online()) { <div class="gc-net">You're offline — reconnecting…</div> }
+
+    <!-- TAB: chats -->
+    @if (chatsEnabled && tab() === 'chats') {
+      <main class="gc-tab has-composer" [class.has-reply]="reply()">
+        <div class="gc-feed" #feed (scroll)="onFeedScroll()" aria-live="polite">
+          @if (hasMore()) { <button type="button" class="gc-load-more" (click)="loadOlder()">Load earlier messages</button> }
+          @if (!loading() && !feedRows().length) {
+            <div class="gc-empty"><h3>No messages yet</h3><p>Say hello to the group 👋</p></div>
+          }
+          @for (row of feedRows(); track $index) {
+            @if (row.kind === 'day') {
+              <div class="gc-day">{{ row.label }}</div>
+            } @else if (row.kind === 'bot') {
+              <div class="gc-row gc-row--bot" [attr.data-id]="row.m.id">
+                <section class="gc-bot" [ngClass]="'gc-bot--' + (row.m.event || 'bot')">
+                  <div class="gc-bot__head">
+                    <span class="dot">{{ eventMeta(row.m.event).icon }}</span>{{ eventMeta(row.m.event).label }}
+                    <time>{{ timeOf(row.m.created_at) }}</time>
+                  </div>
+                  @if (row.m.reply) { <ng-container *ngTemplateOutlet="quoteTpl; context: { $implicit: row.m.reply }"></ng-container> }
+                  @if (row.m.event === 'ride_reply' || !row.m.rides?.length) {
+                    <p class="gc-bot__text"><ng-container *ngTemplateOutlet="textTpl; context: { $implicit: row.m }"></ng-container></p>
+                  }
+                  @for (c of row.m.rides || []; track c.id) {
+                    <ng-container *ngTemplateOutlet="rideTpl; context: { $implicit: entryFor(c, row.m) }"></ng-container>
+                  }
+                </section>
+              </div>
+            } @else {
+              <div class="gc-row" [class.gc-row--out]="isOwn(row.m)" [class.grouped]="row.grouped" [attr.data-id]="row.m.id">
+                <div class="gc-bubble" [class.is-pending]="row.m._pending" [class.is-for-me]="isForMe(row.m)" [class.has-like]="row.m.likes?.length" (click)="onBubbleClick($event, row.m)">
+                  @if (!isOwn(row.m) && !row.grouped) {
+                    <span class="gc-who" [style.color]="'hsl(' + hue(row.m.sender_name) + ' 65% 46%)'">{{ row.m.sender_name }}</span>
+                  }
+                  @if (row.m.reply) { <ng-container *ngTemplateOutlet="quoteTpl; context: { $implicit: row.m.reply }"></ng-container> }
+                  <span class="gc-txt"><ng-container *ngTemplateOutlet="textTpl; context: { $implicit: row.m }"></ng-container></span>
+                  @if (isLong(row.m)) {
+                    <button type="button" class="gc-more" (click)="toggleExpand(row.m)">{{ expanded().has(row.m.id) ? 'Show less' : 'Read more' }}</button>
+                  }
+                  <span class="gc-meta">
+                    @if (!row.m._pending && me().is_member) {
+                      <button type="button" class="gc-act gc-act--like" [class.is-on]="likedByMe(row.m)" [attr.aria-pressed]="likedByMe(row.m)"
+                        [attr.aria-label]="likedByMe(row.m) ? 'Unlike' : 'Like'" (click)="toggleLike(row.m); $event.stopPropagation()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+                    }
+                    @if (isOwn(row.m) && !row.m._pending) {
+                      <button type="button" class="gc-act" (click)="openSeen(row.m); $event.stopPropagation()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg> Seen by</button>
+                    }
+                    <time class="gc-time">{{ timeOf(row.m.created_at) }}{{ row.m._pending ? ' · sending' : '' }}</time>
+                  </span>
+                  <!-- WhatsApp jaisa: bubble ke neeche-kinare par reaction pill -->
+                  @if (!row.m._pending && row.m.likes?.length) {
+                    <button type="button" class="gc-like" [class.is-liked]="likedByMe(row.m)" aria-label="See who liked this"
+                      (click)="openLikes(row.m); $event.stopPropagation()">
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><b>{{ row.m.likes.length }}</b>
+                    </button>
+                  }
+                  @if (openActions() === row.m.id) {
+                    <div class="gc-actions">
+                      @if (me().can_write && !row.m._pending) { <button type="button" (click)="startReply(row.m.id)">↩ Reply</button> }
+                      @if (!isOwn(row.m) && me().logged_in) { <button type="button" class="danger" (click)="report(row.m.id)">Report</button> }
+                    </div>
+                  }
+                  @if (me().can_write && !row.m._pending) {
+                    <button type="button" class="gc-bubble__reply" aria-label="Reply" (click)="startReply(row.m.id)">↩</button>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (showJump()) { <button type="button" class="gc-jump" (click)="jumpToBottom()">⬇</button> }
+        @if (unseenMentions().length) {
+          <button type="button" class="gc-jump gc-jump--mention" (click)="gotoNextMention()" aria-label="Go to message where you were tagged">
+            <b>@</b>@if (unseenMentions().length > 1) { <span>{{ unseenMentions().length }}</span> }
+          </button>
+        }
+
+        @if (mentionOpts().length) {
+          <div class="gc-mention-pop" (mousedown)="$event.preventDefault()">
+            @for (u of mentionOpts(); track u.id) {
+              <button type="button" (click)="pickMention(u.id, u.name)">
+                <span class="gc-avatar" [style.background]="'hsl(' + hue(u.name) + ' 62% 48%)'">{{ initial(u.name) }}</span>{{ u.name }}
+              </button>
+            }
+          </div>
+        }
+
+        <footer class="gc-composer" [class.is-locked]="!me().can_write">
+          @if (!me().can_write) {
+            <div class="gc-lock">
+              <span>{{ lockText() }}</span>
+              @if (me().reason === 'LOGIN_REQUIRED') { <button type="button" class="gc-btn-sm" (click)="goLogin()">Log in</button> }
+              @if (me().reason === 'LEFT') { <button type="button" class="gc-btn-sm" (click)="joinGroup()">Join again</button> }
+            </div>
+          }
+          @if (reply(); as r) {
+            <div class="gc-reply-bar">
+              <div class="gc-reply-bar__q">
+                <b [style.color]="'hsl(' + hue(r.sender_name) + ' 65% 46%)'">{{ replyName(r) }}</b><span>{{ r.text }}</span>
+              </div>
+              <button type="button" class="gc-reply-bar__x" aria-label="Cancel reply" (click)="cancelReply()">✕</button>
+            </div>
+          }
+          <form class="gc-composer__form" autocomplete="off" (submit)="$event.preventDefault(); send()">
+            <textarea #input rows="1" maxlength="5000" placeholder="Message the group…  (@ to tag)" enterkeyhint="send"
+              (input)="onInput($event)" (click)="onInputForMention()" (keydown)="onKey($event)" (blur)="hideMentionPop()"></textarea>
+            <button type="submit" class="gc-send" aria-label="Send" [disabled]="!canSend()">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
+            </button>
+          </form>
+        </footer>
+      </main>
+    }
+
+    <!-- TAB: rides -->
+    @if (tab() === 'rides') {
+      <main class="gc-tab">
+        <div class="gc-rides-head">
+          <label class="gc-search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" placeholder="Search city or rider" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+          </label>
+          <div class="gc-chips" role="tablist">
+            @for (c of chips(); track c.key) {
+              <button type="button" class="gc-chip" [class.is-active]="filter() === c.key" (click)="filter.set(c.key)" role="tab">
+                {{ c.label }}<b>{{ c.n }}</b>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="gc-ride-list">
+          @if (!loading() && !rideRows().length) {
+            <div class="gc-empty">
+              <h3>No rides here</h3>
+              <p>{{ search().trim() ? 'Nothing matches your search.' : 'Rides published in the group will appear here.' }}</p>
+            </div>
+          }
+          @for (row of rideRows(); track $index) {
+            @if ($any(row).group) {
+              <div class="gc-ride-group">{{ $any(row).group }}</div>
+            } @else {
+              <ng-container *ngTemplateOutlet="rideTpl; context: { $implicit: $any(row).ride }"></ng-container>
+            }
+          }
+        </div>
+      </main>
+    }
+
+    @if (chatsEnabled) {
+      <nav class="gc-tabbar" role="tablist">
+        <button type="button" class="gc-tabbar__btn" [class.is-active]="tab() === 'chats'" (click)="setTab('chats')">
+          <span class="gc-tabbar__icon">💬@if (badge() > 0) { <b class="gc-badge">{{ badge() > 99 ? '99+' : badge() }}</b> }</span>
+          <span>Chats</span>
+        </button>
+        <button type="button" class="gc-tabbar__btn" [class.is-active]="tab() === 'rides'" (click)="setTab('rides')">
+          <span class="gc-tabbar__icon">🚗@if (openCount() > 0) { <b class="gc-badge gc-badge--green">{{ openCount() > 99 ? '99+' : openCount() }}</b> }</span>
+          <span>Rides</span>
+        </button>
+      </nav>
+    }
+
+    @if (seenOpen()) {
+      <div class="gc-modal" (click)="closeSeen()">
+        <div class="gc-sheet" role="dialog" [attr.aria-label]="sheetMode() === 'likes' ? 'Liked by' : 'Seen by'" (click)="$event.stopPropagation()">
+          <div class="gc-sheet__grab" aria-hidden="true"></div>
+          <div class="gc-sheet__head">
+            @if (sheetMode() === 'likes') {
+              <b>Liked by <span>{{ likesList().length }}</span></b>
+            } @else {
+              <b>Seen by@if (!seenLoading()) { <span> {{ seenList().length }}/{{ seenTotal() }}</span> }</b>
+            }
+            <button type="button" class="gc-sheet__x" aria-label="Close" (click)="closeSeen()">✕</button>
+          </div>
+          <div class="gc-sheet__body">
+            @if (seenLoading()) {
+              @for (n of [1, 2, 3]; track n) { <div class="gc-sheet__row gc-skel"><span class="gc-avatar"></span><i></i></div> }
+            } @else if (!sheetList().length) {
+              <p class="gc-sheet__empty">{{ sheetMode() === 'likes' ? 'No likes yet.' : 'No one has seen this yet.' }}</p>
+            } @else {
+              @for (u of sheetList(); track u.id) {
+                <div class="gc-sheet__row">
+                  <span class="gc-avatar" [style.background]="'hsl(' + hue(u.name) + ' 62% 48%)'">{{ initial(u.name) }}</span>{{ u.name }}
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (toastMsg(); as t) { <div class="gc-toast" [class.is-err]="t.err">{{ t.text }}</div> }
+  </div>
+</div>
+
+<!-- ride card -->
+<ng-template #rideTpl let-e>
+  <article class="gc-ride" [class.is-cancelled]="e.status === 'cancelled'" [class.is-pinned]="isPinned(e.card.id)">
+    <button type="button" class="gc-pin" [class.is-on]="isPinned(e.card.id)" [attr.aria-pressed]="isPinned(e.card.id)"
+      [attr.aria-label]="isPinned(e.card.id) ? 'Unpin ride' : 'Pin ride'" (click)="togglePin(e.card.id)">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l1.6 5.2c.9.6 1.9 1.5 2 2.8H13v6l-1 1-1-1v-6H5c.1-1.3 1.1-2.2 2-2.8L8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z"/></svg>
+    </button>
+    <div class="gc-ride__route">
+      <div class="gc-ride__line"><i></i><span></span><i></i></div>
+      <div class="gc-ride__city">{{ e.card.from }}</div>
+      <div class="gc-ride__city">{{ e.card.to }}</div>
+    </div>
+    <div class="gc-ride__meta">
+      <span class="gc-chip-sm">🕒 {{ e.card.when }}</span>
+      <span class="gc-chip-sm">💺 {{ e.card.seats }} seat{{ e.card.seats === 1 ? '' : 's' }}</span>
+      <span class="gc-chip-sm gc-chip-sm--price">₹{{ e.card.price }}</span>
+    </div>
+    <div class="gc-ride__foot">
+      <span class="gc-avatar" [style.background]="'hsl(' + hue(e.card.rider) + ' 62% 48%)'">{{ initial(e.card.rider) }}</span>
+      <span class="gc-ride__rider">{{ e.card.rider }}</span>
+      @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">Cancelled</span> }
+      @else if (e.status === 'gone') { <span class="gc-pill gc-pill--gone">Departed</span> }
+      @else { <span class="gc-pill gc-pill--open">Open</span> }
+    </div>
+    @if (e.card.url) {
+      <div class="gc-ride__actions"><a class="gc-btn-sm" [href]="e.card.url" target="_blank" rel="noopener">View ride</a></div>
+    }
+  </article>
+</ng-template>
+
+<!-- quoted reply -->
+<ng-template #quoteTpl let-r>
+  <button type="button" class="gc-quote" (click)="gotoMessage(r.id)" [style.--q]="'hsl(' + hue(r.sender_name) + ' 65% 46%)'">
+    <b>{{ replyName(r) }}</b>
+    @if (r.deleted) { <span><i>This message was deleted</i></span> } @else { <span>{{ r.text }}</span> }
+  </button>
+</ng-template>
+
+<!-- message text with links / @mentions -->
+<ng-template #textTpl let-m>@for (p of parts(m); track $index) {@if (p.t === 'link') {<a class="gc-link" [href]="p.href" target="_blank" rel="noopener">{{ p.v }}</a>} @else if (p.t === 'mention') {<span class="gc-mention">{{ p.v }}</span>} @else {{{ p.v }}}}</ng-template>

@@ -17,3 +17,25 @@
 .notice-body p{margin:0 0 10px}
 .notice-btn{margin-top:12px;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}
 .notice-btn:disabled{background:#9ca3af;cursor:not-allowed}
+
+
+/* ══ Announcement marquee ══ */
+.mq { position: relative; overflow: hidden; width: 100%; background: #fff; color: #0f172a; }
+.mq__track { display: flex; width: max-content; animation: mq-scroll 28s linear infinite; will-change: transform; }
+.mq:hover .mq__track, .mq:active .mq__track { animation-play-state: paused; }
+.mq__group { display: flex; align-items: center; flex: none; }
+.mq__item { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.mq__tag { padding: 2px 8px; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .4px; }
+.mq__dot { font-size: 7px; color: #94a3b8; }
+@keyframes mq-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mq__track { animation: none; width: auto; }
+  .mq__group:nth-child(2) { display: none; }
+  .mq__item { white-space: normal; }
+}
+@media (max-width: 600px) { .mq__item { font-size: 13px; padding: 8px 14px; } .mq__track { animation-duration: 24s; } }
+
+/* Header fixed hai — white band uske theek neeche; hero ko wapas upar kheench lete hain
+   taaki hero ka apna padding (jo header ke liye bana tha) waisa hi rahe */
+.mq-band { position: relative; z-index: 3; margin-top: var(--h-height, 64px); padding: 4px 0; background: #fff; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.mq-band + .hero { margin-top: calc(-1 * var(--h-height, 64px)); }

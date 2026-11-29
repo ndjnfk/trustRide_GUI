@@ -65,7 +65,7 @@ export class Footer {
     { key: 'rides',       label: 'Your rides',  route: '/get-ride' },
     // One-to-one chat (/chat) band — Chat tab ab TrustRide group chat kholta hai
     // Group Chat tab filhaal band — wapas chahiye to uncomment karo
-    // { key: 'chat',        label: 'Group Chat',  route: 'https://chat.trustridesre.com/', external: true },
+    { key: 'chat',        label: 'Group Chat',  route: '/group-chat' },
     { key: 'profile',     label: 'Profile',     route: '/about-you' },
   ];
 

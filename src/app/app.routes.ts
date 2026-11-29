@@ -61,6 +61,11 @@ export const routes: Routes = [
     path: 'ev-points/add',
     loadComponent: () => import('../app/components/ev-point-form/ev-point-form').then((m) => m.EvPointForm),
   },
+  // TrustRide Group Chat — community group + live open rides (trustridechat PWA ka same feature)
+  {
+    path: 'group-chat',
+    loadComponent: () => import('../app/components/group-chat/group-chat').then((m) => m.GroupChat),
+  },
   {
     path: 'chat',
     loadComponent: () =>

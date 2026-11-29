@@ -1,4 +1,26 @@
 
+<!-- ══ ANNOUNCEMENT BAND ══ (header ke neeche white patti; text badalna ho to .mq__item me) -->
+<div class="mq-band">
+  <div class="mq" role="region" aria-label="Announcement">
+    <div class="mq__track">
+      @for (i of [1, 2]; track i) {
+        <div class="mq__group" [attr.aria-hidden]="i === 2 ? 'true' : null">
+          <span class="mq__item">
+            <b class="mq__tag">NEW</b>
+            TrustRideSRE subscriptions go live from the 1st week of December &mdash; including our new Girls Safety Subscription, for safer and worry-free rides.
+          </span>
+          <span class="mq__dot" aria-hidden="true">&#9679;</span>
+          <span class="mq__item">
+            <b class="mq__tag">COMING SOON</b>
+            Subscribe once, ride with confidence. Stay tuned!
+          </span>
+          <span class="mq__dot" aria-hidden="true">&#9679;</span>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
 <!-- ══ HERO ══ -->
 <section class="hero">
   <div class="hero-blob hero-blob-1"></div>
@@ -459,7 +481,7 @@
 @if (noticeOpen()) {
   <div class="notice-backdrop" role="dialog" aria-modal="true" aria-labelledby="notice-title">
     <div class="notice-card">
-      <h2 id="notice-title">TrustRidesre.com First – Our Community, Our Priority!</h2>
+      <h2 id="notice-title">A few important points</h2>
       <div class="notice-body">
         <p><strong>TrustRidesre.com First:</strong> Whenever you receive ride requests from both TrustRidesre.com and BlaBlaCar, preference must be given to TrustRidesre.com members.</p>
         <p><strong>Regarding Female Passengers:</strong> If you have female passengers booking through BlaBlaCar, I am not asking you to cancel their rides. Instead, please encourage them to join www.trustridesre.com so they can also become part of our community.</p>
@@ -467,7 +489,8 @@
         <p><strong>Mandatory Listing:</strong> Every ride must be posted on TrustRidesre.com. If I find anyone regularly posting rides on BlaBlaCar but not listing them on TrustRidesre.com, I will have no choice but to remove them from this group.</p>
         <p>I want everyone to understand that we are building our own community, and we need to support and prioritise our own platform.</p>
         <p>Whether someone likes it or dislikes it, this decision is final.</p>
-        <p><strong>Let's support TrustRidesre.com first and grow together!</strong></p>
+        <p>Let's support TrustRidesre.com first and grow together!</p>
+        <p><strong>TrustRidesre.com First – Our Community, Our Priority!</strong></p>
       </div>
       <button type="button" class="notice-btn" [disabled]="noticeSeconds() > 0" (click)="closeNotice()">
         @if (noticeSeconds() > 0) { Please read — skip in {{ noticeSeconds() }}s } @else { Skip }
