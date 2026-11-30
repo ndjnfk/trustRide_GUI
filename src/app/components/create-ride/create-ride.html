@@ -343,14 +343,29 @@
         <small class="cr-muted">{{ seats }} passenger{{ seats > 1 ? 's' : '' }} × ₹{{ pricePerSeat }} per seat</small>
         <div class="cr-line"><span>Passenger contributions</span><b>₹{{ totalEarnings }}</b></div>
         <div class="cr-line">
-          <span>TrustRideSRE service fee</span>
+          <span>Passengers pay (₹{{ pricePerSeat }} + ₹{{ platformFee }} fee)</span>
+          <b>₹{{ passengerPrice }}/seat</b>
+        </div>
+        <div class="cr-line cr-total"><span>You receive</span><b>₹{{ riderReceives }}</b></div>
+        <div class="cr-line">
+          <span>Wallet fee after ride completes (up to {{ ridePeople }} people × ₹{{ platformFee }})</span>
           @if (platformFee) {
-            <b>₹{{ platformFee }}/seat</b>
+            <b>−₹{{ walletFee }}</b>
           } @else {
             <b class="cr-free">FREE</b>
           }
         </div>
-        <div class="cr-line cr-total"><span>You receive</span><b>₹{{ riderReceives }}</b></div>
+        @if (wallet) {
+          <div class="cr-line">
+            <span>Wallet balance</span>
+            <b [style.color]="walletShort ? '#b91c1c' : null">₹{{ wallet.balance }}</b>
+          </div>
+          @if (walletShort) {
+            <small class="cr-muted" style="color:#b91c1c">
+              Low balance — you need at least ₹{{ minBalance }} in your wallet to publish a ride. Add ₹{{ minBalance - wallet.balance }} more. The ride fee is deducted when the ride completes.
+            </small>
+          }
+        }
       } @else {
         <p class="cr-muted">
           @if (quoteLoading || routeOptionsLoading) {

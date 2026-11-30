@@ -20,7 +20,9 @@ interface RideInfo {
   from: string;
   to: string;
   departure_time: string;
-  price_per_seat: number;
+  price_per_seat: number;
+  /** TrustRide fee per seat — passenger ko price + fee dikhta hai (0 = purani ride) */
+  platform_fee_per_seat?: number;
   driver_name: string;
   /** Approve se pehle backend "XXXXXXX908" jaisa masked string bhejta hai */
   driver_phone: number | string;

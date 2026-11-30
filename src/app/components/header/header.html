@@ -122,24 +122,34 @@
 
                 <span class="header__btn-label">sign in</span>
             </a>
-            <!-- Wallet — user par platform ki kitni fee baaki hai (ride complete hone par judti hai) -->
+            <!-- Wallet — prepaid balance (admin add karta hai, ride publish par fee katti hai) -->
             <div class="wallet-menu" *ngIf="isLoggedIn() && wallet">
                 <button type="button" class="header__wallet" (click)="toggleWallet($event)"
-                    [attr.aria-expanded]="isWalletOpen" aria-label="Platform fees due" title="Platform fees you owe TrustRide">
+                    [attr.aria-expanded]="isWalletOpen" aria-label="Wallet balance" title="Your TrustRide wallet balance">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3" />
                         <path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
                         <path d="M17 12h4v4h-4a2 2 0 0 1 0-4Z" />
                     </svg>
-                    <span>₹{{ wallet.due | number: '1.0-0' }}</span>
+                    <span>₹{{ wallet.balance | number: '1.0-2' }}</span>
                 </button>
                 <div class="header__wallet-panel" *ngIf="isWalletOpen" role="dialog" aria-label="Wallet">
                     <div class="header__wallet-head">
-                        <small>Platform fees due</small>
-                        <strong>₹{{ wallet.due | number: '1.0-0' }}</strong>
-                        <small>What you owe TrustRide for the rides you've used. Added after every completed ride.</small>
+                        <small>Wallet balance</small>
+                        <strong>₹{{ wallet.balance | number: '1.0-2' }}</strong>
+                        <small>When a ride completes, ₹{{ wallet.fee_per_person }} per person (each confirmed passenger + you) is deducted from this balance. Balance is added by TrustRide admin.</small>
                     </div>
+                    <a routerLink="/wallet" class="header__wallet-link" (click)="isWalletOpen = false">
+                        View transaction history
+                    </a>
+                    <button type="button" class="header__wallet-add" (click)="openQr($event)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        Add money to wallet
+                    </button>
                 </div>
             </div>
 
@@ -514,5 +524,21 @@
     <!-- Overlay -->
     <div class="header__overlay" [class.header__overlay--visible]="isMobileMenuOpen" (click)="closeMobileMenu()"
         aria-hidden="true">
+    </div>
+
+    <!-- Wallet top-up popup — admin ka upload kiya payment QR -->
+    <div class="wallet-qr-backdrop" *ngIf="isQrOpen" (click)="closeQr()">
+        <div class="wallet-qr-modal" role="dialog" aria-modal="true" aria-label="Add money to wallet"
+            (click)="$event.stopPropagation()">
+            <button type="button" class="wallet-qr-close" (click)="closeQr()" aria-label="Close">&times;</button>
+            <h3>Add money to wallet</h3>
+            <ng-container *ngIf="qrSrc; else noQr">
+                <img class="wallet-qr-img" [src]="qrSrc" alt="Payment QR code" />
+                <p>Scan this QR with any UPI app and pay. After payment, TrustRide admin will add the amount to your wallet.</p>
+            </ng-container>
+            <ng-template #noQr>
+                <p class="wallet-qr-empty">Payment QR is not available right now. Please contact TrustRide admin.</p>
+            </ng-template>
+        </div>
     </div>
 </header>

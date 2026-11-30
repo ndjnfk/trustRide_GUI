@@ -106,7 +106,7 @@
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">💰</span>
-                <div><span class="detail-label">Total Price</span><span class="detail-val"> ₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1)
+                <div><span class="detail-label">Total Price</span><span class="detail-val"> ₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1)
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">🕐</span>
@@ -213,7 +213,7 @@
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">💰</span>
-                <div><span class="detail-label">Total Price</span><span class="detail-val"> ₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1)
+                <div><span class="detail-label">Total Price</span><span class="detail-val"> ₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1)
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">🕐</span>
@@ -343,7 +343,7 @@
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">💰</span>
-                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1)
+                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1)
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">🕐</span>
@@ -416,7 +416,7 @@
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">💰</span>
-                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1)
+                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1)
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">🕐</span>
@@ -503,7 +503,7 @@
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">💰</span>
-                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1)
+                <div><span class="detail-label">Total Price</span><span class="detail-val">₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1)
                     }}</span></div>
               </div>
               <div class="detail-item"><span class="detail-icon">🕐</span>
@@ -550,7 +550,7 @@
               <span>📅 {{ formatDate(b.ride?.departure_time) }}</span>
               <span>⏰ {{ formatTime(b.ride?.departure_time) }}</span>
               <span>🪑 {{ b.seats_booked || 1 }}</span>
-              <span>₹{{ (b.ride?.price_per_seat || 0) * (b.seats_booked || 1) }}</span>
+              <span>₹{{ ((b.ride?.price_per_seat || 0) + (b.ride?.platform_fee_per_seat || 0)) * (b.seats_booked || 1) }}</span>
             </div>
           </div>
           <span [class]="historyLabelClass(b)">{{ historyLabel(b) }}</span>

@@ -150,7 +150,7 @@
 
               <div class="rl-card-top">
                 <span class="rl-badge rl-badge-blue">TrustRideSRE</span>
-                <span class="rl-price">&#8377;{{ ride.price_per_seat }}<span class="rl-per">/seat</span></span>
+                <span class="rl-price">&#8377;{{ ride.price_per_seat + (ride.platform_fee_per_seat || 0) }}<span class="rl-per">/seat</span></span>
               </div>
 
               <div class="rl-route">

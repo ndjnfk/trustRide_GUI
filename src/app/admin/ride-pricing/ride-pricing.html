@@ -101,16 +101,16 @@
         </div>
       </div>
 
-      <!-- TrustRide fee — alag, chhota. Sirf dikhti hai; ride price me na judti na katti -->
+      <!-- TrustRide fee — publish par rider ke wallet se katti hai, passenger ko price me judkar dikhti hai -->
       <div class="card limit-card border-0 shadow-sm mt-4">
         <div class="card-body">
           <h2 class="h6 fw-bold mb-1">TrustRide service fee</h2>
           <p class="text-muted small mb-3">
-            Shown to riders on the publish page. It is <b>not</b> added to or taken out of the ride price. 0 = FREE.
+            Deducted from the rider's wallet when a ride is completed — per person (confirmed passengers + the rider), e.g. 4 passengers + rider = 5 × ₹30 = ₹150. The rider needs enough balance to publish. Passengers see ride price + this fee (₹550 → ₹580). 0 = FREE.
           </p>
           <form class="d-flex flex-wrap align-items-end gap-2" (ngSubmit)="saveFee()" novalidate>
             <div>
-              <label class="form-label" for="platformFee">Fee (₹ per seat)</label>
+              <label class="form-label" for="platformFee">Fee (₹ per person)</label>
               <input id="platformFee" type="number" class="form-control km-input" [(ngModel)]="fee" name="platformFee"
                 min="0" step="5" [disabled]="feeLoading || feeSaving" />
             </div>

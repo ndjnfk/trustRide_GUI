@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { pendingReviewRideId } from '../../helpers/review-skip';
 import { Ride } from '../../services/ride';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
@@ -245,6 +246,10 @@ export class OneRideDetails {
               err?.error?.message || err?.message || 'Booking failed. Please try again.';
             this.snack.error(message);
             this.cdr.detectChanges();
+
+            // Review baaki hai — seedha review form kholo
+            const pendingRide = pendingReviewRideId(err);
+            if (pendingRide) this.router.navigate(['/review', pendingRide]);
           },
         });
     });

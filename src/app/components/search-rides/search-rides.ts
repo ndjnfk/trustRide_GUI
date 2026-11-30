@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { Router, RouterModule } from '@angular/router';
+import { pendingReviewRideId } from '../../helpers/review-skip';
 import { Ride as RideService } from '../../services/ride';
 import { LoaderServices } from '../../services/loader-services';
 import { BookingService, BookSeatResponse } from '../../services/booking-service';
@@ -25,7 +26,9 @@ export interface Ride {
   to: string;
   departure_time: string;
   available_seats: number;
-  price_per_seat: number;
+  price_per_seat: number;
+  /** TrustRide fee per seat — passenger ko price + fee dikhta hai (0 = purani ride) */
+  platform_fee_per_seat?: number;
   status: string;
   seatStatus?: string;
   // waitlist / backup feature
@@ -452,6 +455,10 @@ export class SearchRides {
             }
             this.snack.error(message);
             this.cdr.detectChanges();
+
+            // Review baaki hai — seedha review form kholo
+            const pendingRide = pendingReviewRideId(err);
+            if (pendingRide) this.router.navigate(['/review', pendingRide]);
           },
         });
     });

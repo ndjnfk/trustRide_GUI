@@ -10,11 +10,15 @@ import { Ride } from '../../services/ride';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { ActivatedRoute, Router } from '@angular/router';
+import { pendingReviewRideId } from '../../helpers/review-skip';
 import { Snackbar } from '../../services/snackbar';
 import { AuthHelper } from '../../helpers/auth-helper';
 import { baseCityOf, isCityPairBlocked } from '../../helpers/route-rules';
 import { DEFAULT_LOCATION_CITIES, flattenAreas } from '../../helpers/locations';
 import { LocationService } from '../../services/location-service';
+import { WalletResponse, WalletService } from '../../services/wallet-service';
+import { MatDialog } from '@angular/material/dialog';
+import { LowBalanceDialog } from '../low-balance-dialog/low-balance-dialog';
 import {
   PriceQuote, RideRouteResponse, RouteMapService, RouteOption, TOLL_RETRIES, TOLL_RETRY_MS,
   formatDuration, hasMissingTolls, mergeTolls,
@@ -31,7 +35,7 @@ import { VehicleDialog } from '../vehicle-dialog/vehicle-dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateRide {
-  constructor(private rideService: Ride, private snackBar: Snackbar, private router: Router, private cdr: ChangeDetectorRef, private route: ActivatedRoute, private profileService: ProfileService, private locationService?: LocationService, private routeMaps?: RouteMapService) { }
+  constructor(private rideService: Ride, private snackBar: Snackbar, private router: Router, private cdr: ChangeDetectorRef, private route: ActivatedRoute, private profileService: ProfileService, private locationService?: LocationService, private routeMaps?: RouteMapService, private walletService?: WalletService, private dialog?: MatDialog) { }
 
   // ── Car details mandatory ──
   // Rider bina gaadi (model, colour, number plate) ride publish nahi kar sakta —
@@ -43,6 +47,7 @@ export class CreateRide {
     ngOnInit(): void {
       this.rideService.checkPendingReviews()
       this.loadVehicleStatus()
+      this.loadWallet()
 
       // Admin panel wali live list — hidden areas isme nahi aate
       this.locationService?.getCities().subscribe(cities => {
@@ -611,9 +616,63 @@ selectRoute(route: typeof this.routeOptions[0]): void {
     return this.step > 0 && !this.quoteLoading && !this.routeOptionsLoading;
   }
 
-  /** TrustRide fee (per seat) — sirf dikhti hai; price me na judti, na kamai se katti. */
+  /** Rider ka prepaid wallet — ride publish par fee isi se katti hai. */
+  wallet: WalletResponse | null = null;
+
+  private loadWallet(): void {
+    this.walletService?.getWallet().subscribe({
+      next: (res) => {
+        this.wallet = res?.success ? res : null;
+        this.cdr.markForCheck();
+        // Balance kam hai to pehle hi bata do — ride publish nahi hogi
+        if (this.balanceTooLow) this.openLowBalance();
+      },
+      error: () => { /* server publish par balance check karega */ },
+    });
+  }
+
+  /** TrustRide fee per person (seat + rider) — ride publish par wallet se katti hai. */
   get platformFee(): number {
-    return this.activeQuote?.breakdown.platform_fee ?? 0;
+    return this.wallet?.fee_per_person ?? this.activeQuote?.breakdown.platform_fee ?? 0;
+  }
+
+  /** Ride ke log = seats + rider khud. */
+  get ridePeople(): number {
+    return this.seats + 1;
+  }
+
+  /** Publish par wallet se kitna katega: (seats + rider) × fee. */
+  get walletFee(): number {
+    return this.ridePeople * this.platformFee;
+  }
+
+  /** Passenger ko dikhne wala price: rider ka price + fee (e.g. 550 → 580). */
+  get passengerPrice(): number {
+    return this.pricePerSeat + this.platformFee;
+  }
+
+  /** Ride publish ke liye wallet me kam se kam itna chahiye (server se; default ₹250). */
+  get minBalance(): number {
+    return Math.max(this.wallet?.min_balance ?? 250, this.walletFee);
+  }
+
+  /** Wallet me itna balance nahi — publish se pehle balance add karwana hoga. */
+  get walletShort(): boolean {
+    return !!this.wallet && this.wallet.balance < this.minBalance;
+  }
+
+  /** Balance load ho chuka hai aur minimum se kam hai (load na hua ho to false — server rokega). */
+  get balanceTooLow(): boolean {
+    return !!this.wallet && this.wallet.balance < (this.wallet.min_balance ?? 250);
+  }
+
+  /** "Low wallet balance" popup — balance + payment QR ke saath */
+  openLowBalance(required?: number, balance?: number): void {
+    this.dialog?.open(LowBalanceDialog, {
+      width: '380px',
+      maxWidth: '92vw',
+      data: { purpose: 'publish', required: required ?? this.minBalance, balance: balance ?? this.wallet?.balance },
+    });
   }
 
   get riderReceives(): number {
@@ -728,6 +787,11 @@ selectRoute(route: typeof this.routeOptions[0]): void {
   }
   publishRide(): void {
     if (!this.isFormValid) return;
+    // Wallet me ₹250 nahi to ride publish nahi hogi — popup dikhao
+    if (this.walletShort) {
+      this.openLowBalance();
+      return;
+    }
     if (this.needsVehicle) {
       this.snackBar.error('Please add your car details before publishing a ride.')
       this.openVehicleDialog()
@@ -787,6 +851,21 @@ console.log( this.rideTime)
 
   if (err?.status === 401) {
     this.snackBar.error('Please login to continue...')
+    return
+  }
+
+  // Server ne wallet balance kam hone par roka — low balance popup
+  if (err?.status === 402 && err?.error?.code === 'INSUFFICIENT_WALLET') {
+    this.snackBar.error(message)
+    this.openLowBalance(err.error.required, err.error.balance)
+    return
+  }
+
+  // Rider ke passengers ka review baaki hai — seedha review form kholo
+  const pendingRide = pendingReviewRideId(err)
+  if (pendingRide) {
+    this.snackBar.error(message)
+    this.router.navigate(['/review', pendingRide])
     return
   }
 

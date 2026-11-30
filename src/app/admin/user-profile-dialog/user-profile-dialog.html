@@ -87,12 +87,12 @@
     </ng-template>
   </div>
 
-  <!-- Wallet — platform fee jo user par baaki hai -->
+  <!-- Wallet - prepaid balance (admin add karta hai, ride publish par fee katti hai) -->
   <div class="wallet-section">
     <div class="wallet-head">
       <label class="travel-label">Wallet</label>
-      @if (!walletLoading() && !walletError()) {
-        <span class="wallet-rides">{{ walletTx().length }} {{ walletTx().length === 1 ? 'ride' : 'rides' }}</span>
+      @if (!walletLoading() && !walletError() && feePerPerson()) {
+        <span class="wallet-rides">Ride fee: ₹{{ feePerPerson() }} per person, deducted when a ride completes</span>
       }
     </div>
 
@@ -102,9 +102,23 @@
       <span class="wallet-error">{{ walletError() }}</span>
     } @else {
       <div class="wallet-total">
-        <span class="wallet-total__label">Total fees due</span>
-        <span class="wallet-total__amount">₹{{ walletDue() | number: '1.0-2' }}</span>
+        <span class="wallet-total__label">Balance</span>
+        <span class="wallet-total__amount">₹{{ walletBalance() | number: '1.0-2' }}</span>
       </div>
+
+      <div class="wallet-adjust">
+        <input type="number" min="1" step="1" class="wallet-input" placeholder="Amount (₹)"
+               [(ngModel)]="adjustAmount" name="adjustAmount" [disabled]="adjusting()" />
+        <input type="text" maxlength="200" class="wallet-input wallet-input--note" placeholder="Note (optional)"
+               [(ngModel)]="adjustNote" name="adjustNote" [disabled]="adjusting()" />
+        <button type="button" class="wallet-btn wallet-btn--add" (click)="adjustWallet('credit')"
+                [disabled]="adjusting() || !adjustAmount">Add balance</button>
+        <button type="button" class="wallet-btn wallet-btn--deduct" (click)="adjustWallet('debit')"
+                [disabled]="adjusting() || !adjustAmount">Deduct</button>
+      </div>
+      @if (adjustMessage()) {
+        <div class="wallet-msg" [class.wallet-msg--error]="adjustFailed()">{{ adjustMessage() }}</div>
+      }
 
       @if (walletTx().length) {
         <div class="wallet-table-wrap">
@@ -112,35 +126,37 @@
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Ride</th>
-                <th>Role</th>
-                <th class="num">Seats</th>
-                <th class="num">Fee / seat</th>
+                <th>Details</th>
                 <th class="num">Amount</th>
+                <th class="num">Balance</th>
               </tr>
             </thead>
             <tbody>
               @for (tx of walletTx(); track tx._id) {
                 <tr>
-                  <td class="nowrap">{{ tx.created_at | date: 'dd MMM yyyy' }}</td>
-                  <td>{{ tx.from || '—' }} → {{ tx.to || '—' }}</td>
+                  <td class="nowrap">{{ tx.created_at | date: 'dd MMM yyyy, HH:mm' }}</td>
                   <td>
-                    @if (tx.role) {
-                      <span class="wallet-role" [class.wallet-role--rider]="tx.role === 'rider'">{{ tx.role }}</span>
-                    } @else {
-                      —
+                    <span class="wallet-role" [class.wallet-role--rider]="tx.amount > 0">{{ txLabel(tx) }}</span>
+                    @if (tx.from || tx.to) {
+                      <div class="wallet-sub">{{ tx.from || '—' }} → {{ tx.to || '—' }}</div>
+                    }
+                    @if (tx.type === 'ride_fee' && tx.people) {
+                      <div class="wallet-sub">{{ tx.people }} people × ₹{{ tx.fee_per_person }}</div>
+                    } @else if (tx.note) {
+                      <div class="wallet-sub">{{ tx.note }}</div>
                     }
                   </td>
-                  <td class="num">{{ tx.seats ?? '—' }}</td>
-                  <td class="num">{{ tx.fee_per_seat != null ? '₹' + tx.fee_per_seat : '—' }}</td>
-                  <td class="num strong">₹{{ tx.amount | number: '1.0-2' }}</td>
+                  <td class="num strong" [class.wallet-plus]="tx.amount > 0" [class.wallet-minus]="tx.amount < 0">
+                    {{ tx.amount > 0 ? '+' : '−' }}₹{{ (tx.amount < 0 ? -tx.amount : tx.amount) | number: '1.0-2' }}
+                  </td>
+                  <td class="num">{{ tx.balance_after != null ? '₹' + (tx.balance_after | number: '1.0-2') : '—' }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <span class="travel-empty">No completed rides yet — nothing due.</span>
+        <span class="travel-empty">No wallet activity yet.</span>
       }
     }
   </div>

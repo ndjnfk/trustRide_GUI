@@ -9,7 +9,7 @@
             
           <span><i class="ti ti-calendar"></i> {{ formatDate(data.ride.departure_time) }}</span>
           <span><i class="ti ti-clock"></i> {{ formatTime(data.ride.departure_time) }}</span>
-          <span><i class="ti ti-currency-rupee"></i> {{ data.ride.price_per_seat }}/seat</span>
+          <span><i class="ti ti-currency-rupee"></i> {{ data.ride.price_per_seat + (data.ride.platform_fee_per_seat || 0) }}/seat</span>
           <span><i class="ti ti-armchair"></i> {{ freeSeats }} free</span>
           <span *ngIf="pendingSeats > 0" title="Held by another passenger's pending request"><i class="ti ti-hourglass"></i> {{ pendingSeats }} on hold</span>
         </div>
@@ -58,7 +58,7 @@
           </div>
           <div class="bd-summary-row">
             <span>Total Fare</span>
-            <span class="bd-fare">₹{{ total * data.ride.price_per_seat }}</span>
+            <span class="bd-fare">₹{{ total * (data.ride.price_per_seat + (data.ride.platform_fee_per_seat || 0)) }}</span>
           </div>
         </div>
 

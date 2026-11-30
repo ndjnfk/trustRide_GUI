@@ -1,0 +1,131 @@
+/* Layout (sidebar ke saath margin) registration-limit.css se aata hai */
+.tx-container { width: 100%; max-width: 1100px; margin: 0 auto; }
+
+.tx-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.tx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+.tx-card--green { background: #f0fdf4; border-color: #bbf7d0; }
+.tx-card__label { font-size: 12px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.tx-card__value { font-size: 24px; font-weight: 700; color: #111827; }
+.tx-card--green .tx-card__value { color: #15803d; }
+
+.tx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+.tx-filters .form-label { font-size: 12px; margin-bottom: 2px; color: #6b7280; }
+.tx-filters__grow { flex: 1; min-width: 180px; }
+.tx-filters__actions { display: flex; gap: 6px; }
+
+.tx-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #6b7280;
+  background: #f9fafb;
+  white-space: nowrap;
+}
+.tx-table td { vertical-align: middle; font-size: 13.5px; }
+.tx-table .num { text-align: right; white-space: nowrap; }
+.tx-table .nowrap { white-space: nowrap; }
+
+.tx-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+.tx-badge--in { color: #15803d; background: #dcfce7; }
+.tx-badge--out { color: #b91c1c; background: #fee2e2; }
+.tx-in { color: #15803d; }
+.tx-out { color: #b91c1c; }
+
+.tx-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* ── Tablet / phone ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .tx-summary { grid-template-columns: 1fr 1fr; }
+  .tx-card--green { grid-column: 1 / -1; }
+  .tx-card__value { font-size: 20px; }
+
+  /* Filters: Show + User poori chaudai, From/To ek line me, buttons poori chaudai */
+  .tx-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .tx-filters > div:nth-child(1),
+  .tx-filters > div:nth-child(2),
+  .tx-filters__actions { grid-column: 1 / -1; }
+  .tx-filters .form-control,
+  .tx-filters .form-select { min-height: 40px; font-size: 14px; }
+  .tx-filters__actions .btn { flex: 1; min-height: 40px; }
+
+  /* Table -> har entry ek card */
+  .tx-table thead { display: none; }
+  .tx-table,
+  .tx-table tbody,
+  .tx-table tr,
+  .tx-table td { display: block; width: 100%; }
+  .tx-table tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .tx-table tr:last-child { border-bottom: 0; }
+  .tx-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 4px 0;
+    border: 0;
+    text-align: right;
+  }
+  .tx-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6b7280;
+    text-align: left;
+  }
+  .tx-table td[colspan] { display: block; text-align: center; }
+  .tx-table .num { text-align: right; }
+
+  .tx-pager { flex-wrap: wrap; gap: 8px 12px; }
+}

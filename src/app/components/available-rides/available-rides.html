@@ -255,7 +255,7 @@
           <div class="card-footer-custom d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="price-block d-flex flex-column">
               <span class="price-label">per seat</span>
-              <span class="price-value">₹{{ ride.price_per_seat }}</span>
+              <span class="price-value">₹{{ ride.price_per_seat + (ride.platform_fee_per_seat || 0) }}</span>
             </div>
 
             <button

@@ -96,7 +96,7 @@
 
         <div class="mh-foot">
           <div class="mh-price">
-            <span class="mh-price-val">₹{{ rideData.price_per_seat }}</span>
+            <span class="mh-price-val">₹{{ rideData.price_per_seat + (rideData.platform_fee_per_seat || 0) }}</span>
             <span class="mh-price-unit">/ seat</span>
           </div>
           <button type="button" class="rd-book-btn btn" *ngIf="rideData.status === 'active'"
@@ -172,7 +172,7 @@
           <div class="col-6 col-md-4">
             <div class="meta-item">
               <div class="meta-label"><i class="ti ti-currency-rupee"></i> Price</div>
-              <div class="meta-val">₹{{ rideData.price_per_seat }} / seat</div>
+              <div class="meta-val">₹{{ rideData.price_per_seat + (rideData.platform_fee_per_seat || 0) }} / seat</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
@@ -196,7 +196,7 @@
         <div class="rd-book-row" *ngIf="rideData.status === 'active'">
           <div class="rd-book-price">
             <span class="rd-book-price-label">Per seat</span>
-            <span class="rd-book-price-val">₹{{ rideData.price_per_seat }}</span>
+            <span class="rd-book-price-val">₹{{ rideData.price_per_seat + (rideData.platform_fee_per_seat || 0) }}</span>
           </div>
           <button type="button" class="rd-book-btn btn" (click)="bookRide()" [disabled]="booking || isRideFull() || cancelledByMe">
             {{ cancelledByMe ? 'Booking Cancelled' : ((isRideFull()) ? 'Ride Full' : (booking ? 'Booking...' : (canBackup() ? 'Request Backup Seat' : 'Book Seat'))) }}

@@ -1,0 +1,32 @@
+<div class="lb">
+  <div class="lb__icon" aria-hidden="true">⚠️</div>
+  <h2 class="lb__title">Low wallet balance</h2>
+
+  <p class="lb__text">
+    {{ purposeText }} <b>₹{{ required }}</b>.
+  </p>
+
+  <div class="lb__numbers">
+    <div>
+      <span>Your balance</span>
+      <b [class.lb__neg]="(balance ?? 0) < 0">{{ balance === null ? '…' : '₹' + (balance | number: '1.0-2') }}</b>
+    </div>
+    <div>
+      <span>Add at least</span>
+      <b class="lb__need">₹{{ shortBy | number: '1.0-2' }}</b>
+    </div>
+  </div>
+
+  <div class="lb__qr" *ngIf="qrSrc">
+    <img [src]="qrSrc" alt="Payment QR code" />
+    <small>Scan with any UPI app and pay. After payment, TrustRide admin will add the amount to your wallet.</small>
+  </div>
+  <p class="lb__hint" *ngIf="!loading && !qrSrc">
+    Please contact TrustRide admin to add money to your wallet.
+  </p>
+
+  <div class="lb__actions">
+    <button type="button" class="lb__btn lb__btn--ghost" (click)="close()">Close</button>
+    <button type="button" class="lb__btn lb__btn--primary" *ngIf="data.purpose !== 'role'" (click)="viewWallet()">View wallet</button>
+  </div>
+</div>

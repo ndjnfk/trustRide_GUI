@@ -1,0 +1,198 @@
+<div class="admin-wrapper">
+  <app-side-bar></app-side-bar>
+  <main class="admin-main">
+    <div class="aa-container">
+
+      <div class="page-header d-flex align-items-center gap-2 mb-3">
+        <h1 class="page-title m-0">Admin Access</h1>
+      </div>
+      <p class="text-muted mb-3">
+        Create admin logins and decide which tabs each one can open. A <b>role</b> is a named set of tabs
+        (for example <i>Transaction Viewer</i>) — create roles in the Roles tab, then give one to each admin.
+        Super admins can open everything.
+      </p>
+
+      <div class="aa-tabs">
+        <button type="button" [class.active]="tab === 'admins'" (click)="tab = 'admins'">Admins ({{ admins.length }})</button>
+        <button type="button" [class.active]="tab === 'roles'" (click)="tab = 'roles'">Roles ({{ roles.length }})</button>
+      </div>
+
+      <div class="text-muted py-4" *ngIf="loading">Loading…</div>
+
+      <!-- ═════════════ ADMINS ═════════════ -->
+      <section *ngIf="!loading && tab === 'admins'">
+        <div class="d-flex justify-content-end mb-2">
+          <button class="btn btn-primary btn-sm" (click)="openAdminForm()">+ Add admin</button>
+        </div>
+
+        <!-- Admin form -->
+        <div class="card aa-form border-0 shadow-sm mb-3" *ngIf="adminFormOpen">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-3">{{ adminId ? 'Edit admin' : 'New admin' }}</h2>
+            <form (ngSubmit)="saveAdmin()" class="row g-3" autocomplete="off">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Name</label>
+                <input class="form-control" [(ngModel)]="adminName" name="adminName" [disabled]="saving" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Email (login)</label>
+                <input class="form-control" type="email" [(ngModel)]="adminEmail" name="adminEmail"
+                  [disabled]="saving || !!adminId" autocomplete="off" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">{{ adminId ? 'New password (leave blank to keep)' : 'Password' }}</label>
+                <div class="input-group">
+                  <input class="form-control" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="adminPassword"
+                    name="adminPassword" [disabled]="saving" autocomplete="new-password" placeholder="At least 8 characters" />
+                  <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword">
+                    {{ showPassword ? 'Hide' : 'Show' }}
+                  </button>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Access</label>
+                <select class="form-select" [(ngModel)]="adminAccess" name="adminAccess"
+                  [disabled]="saving || adminId === myId">
+                  <option value="role">Role (limited tabs)</option>
+                  <option value="super">Super admin (everything)</option>
+                </select>
+              </div>
+              <div class="col-12" *ngIf="adminAccess === 'role'">
+                <label class="form-label">Role</label>
+                <select class="form-select" [(ngModel)]="adminRoleId" name="adminRoleId" [disabled]="saving">
+                  <option value="" disabled>Choose a role…</option>
+                  <option *ngFor="let r of roles" [value]="r._id">{{ r.name }}</option>
+                </select>
+                <small class="text-muted" *ngIf="!roles.length">
+                  No roles yet — create one in the Roles tab first.
+                </small>
+              </div>
+              <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving">
+                  {{ saving ? 'Saving…' : (adminId ? 'Save changes' : 'Create admin') }}
+                </button>
+                <button type="button" class="btn btn-light btn-sm" (click)="closeAdminForm()" [disabled]="saving">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+          <div class="table-responsive">
+            <table class="table aa-table mb-0">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Access</th>
+                  <th>Status</th>
+                  <th>Last login</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let a of admins">
+                  <td data-label="Name" class="fw-semibold aa-name">{{ a.name }}<span class="aa-you" *ngIf="a._id === myId">you</span></td>
+                  <td data-label="Email">{{ a.email }}</td>
+                  <td data-label="Access">
+                    <span class="aa-badge aa-badge--super" *ngIf="a.is_super">Super admin</span>
+                    <span class="aa-badge" *ngIf="!a.is_super">{{ a.role_name }}</span>
+                  </td>
+                  <td data-label="Status">
+                    <span class="aa-status" [class.aa-status--off]="!a.is_active">{{ a.is_active ? 'Active' : 'Disabled' }}</span>
+                  </td>
+                  <td data-label="Last login" class="text-muted small">{{ a.last_login_at ? (a.last_login_at | date: 'dd MMM yyyy, hh:mm a') : 'Never' }}</td>
+                  <td class="aa-actions">
+                    <button class="btn btn-outline-primary btn-sm" (click)="openAdminForm(a)">Edit</button>
+                    <button class="btn btn-outline-secondary btn-sm ms-1" *ngIf="a._id !== myId" (click)="toggleActive(a)">
+                      {{ a.is_active ? 'Disable' : 'Enable' }}
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm ms-1" *ngIf="a._id !== myId" (click)="deleteAdmin(a)">Delete</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════════ ROLES ═════════════ -->
+      <section *ngIf="!loading && tab === 'roles'">
+        <div class="d-flex justify-content-end mb-2">
+          <button class="btn btn-primary btn-sm" (click)="openRoleForm()">+ Create role</button>
+        </div>
+
+        <!-- Role form -->
+        <div class="card aa-form border-0 shadow-sm mb-3" *ngIf="roleFormOpen">
+          <div class="card-body">
+            <h2 class="h6 fw-bold mb-3">{{ roleId ? 'Edit role' : 'New role' }}</h2>
+            <form (ngSubmit)="saveRole()" class="row g-3">
+              <div class="col-12 col-md-5">
+                <label class="form-label">Role name</label>
+                <input class="form-control" [(ngModel)]="roleName" name="roleName" maxlength="40"
+                  placeholder="e.g. Transaction Viewer" [disabled]="saving" />
+              </div>
+              <div class="col-12 col-md-7">
+                <label class="form-label">Description (optional)</label>
+                <input class="form-control" [(ngModel)]="roleDescription" name="roleDescription" maxlength="200"
+                  [disabled]="saving" />
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label class="form-label m-0">Tabs this role can open</label>
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="toggleAllPermissions()">
+                    {{ rolePermissions.size === permissions.length ? 'Clear all' : 'Select all' }}
+                  </button>
+                </div>
+                <div class="aa-perms">
+                  <label class="aa-perm" *ngFor="let p of permissions" [class.aa-perm--on]="rolePermissions.has(p.key)">
+                    <input type="checkbox" [checked]="rolePermissions.has(p.key)" (change)="togglePermission(p.key)"
+                      [disabled]="saving" />
+                    <span>
+                      <b>{{ p.label }}</b>
+                      <small>{{ p.description }}</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving">
+                  {{ saving ? 'Saving…' : (roleId ? 'Save changes' : 'Create role') }}
+                </button>
+                <button type="button" class="btn btn-light btn-sm" (click)="closeRoleForm()" [disabled]="saving">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="text-muted py-3" *ngIf="!roles.length && !roleFormOpen">
+          No roles yet. Create one — for example a <i>Transaction Viewer</i> with only the Transactions tab.
+        </div>
+
+        <div class="aa-roles">
+          <div class="card border-0 shadow-sm aa-role" *ngFor="let r of roles">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <h3 class="h6 fw-bold mb-0">{{ r.name }}</h3>
+                  <small class="text-muted">{{ r.admin_count }} admin{{ r.admin_count === 1 ? '' : 's' }}</small>
+                </div>
+                <div class="nowrap">
+                  <button class="btn btn-outline-primary btn-sm" (click)="openRoleForm(r)">Edit</button>
+                  <button class="btn btn-outline-danger btn-sm ms-1" (click)="deleteRole(r)">Delete</button>
+                </div>
+              </div>
+              <p class="text-muted small mt-2 mb-2" *ngIf="r.description">{{ r.description }}</p>
+              <div class="aa-chips">
+                <span class="aa-badge" *ngFor="let k of r.permissions">{{ permissionLabel(k) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>

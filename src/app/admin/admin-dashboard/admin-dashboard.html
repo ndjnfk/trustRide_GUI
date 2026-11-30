@@ -206,6 +206,7 @@
                 <th>send email</th>
                 <th>check bounce</th>
                 <th>Profile</th>
+                <th>Wallet</th>
               
                 <th>Actions</th>
               </tr>
@@ -325,6 +326,11 @@
                 <td data-label="Profile">
                   <button class="eye-btn" (click)="openProfile(user)" title="View Profile">
                     <i class="ti ti-eye"></i>
+                  </button>
+                </td>
+                <td data-label="Wallet">
+                  <button class="eye-btn" (click)="openProfile(user, true)" title="Add / view wallet balance">
+                    <i class="ti ti-wallet"></i>
                   </button>
                 </td>
 

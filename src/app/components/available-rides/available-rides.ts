@@ -7,6 +7,7 @@ import { BookingService, BookSeatResponse } from '../../services/booking-service
 import { Snackbar } from '../../services/snackbar';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { pendingReviewRideId } from '../../helpers/review-skip';
 import { BookingDialog, BookingDialogResult } from '../booking-dialog/booking-dialog';
 
 @Component({
@@ -298,6 +299,10 @@ export class AvailableRides {
 
             this.snackBar.error(message);
             this.cdr.detectChanges();
+
+            // Review baaki hai — seedha review form kholo
+            const pendingRide = pendingReviewRideId(err);
+            if (pendingRide) this.router.navigate(['/review', pendingRide]);
           }
         });
     });

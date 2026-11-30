@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './admin/admin-access';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -36,6 +37,11 @@ export const routes: Routes = [
     path: 'forgot-password',
     loadComponent: () =>
       import('../app/components/forget-password/forget-password').then((m) => m.ForgetPassword),
+  },
+  {
+    path: 'wallet',
+    loadComponent: () =>
+      import('../app/components/wallet-history/wallet-history').then((m) => m.WalletHistory),
   },
   {
     path: 'create-ride',
@@ -96,94 +102,153 @@ export const routes: Routes = [
   },
   {
     path: 'admin/dashboard',
+    canActivate: [adminGuard],
+    data: { permission: 'users' },
     loadComponent: () =>
       import('../app/admin/admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
   },
   {
     path: 'admin/rides',
+    canActivate: [adminGuard],
+    data: { permission: 'rides' },
     loadComponent: () => import('../app/admin/rides/rides').then((m) => m.Rides),
   },
   {
     path: 'admin/ride-clicks',
+    canActivate: [adminGuard],
+    data: { permission: 'ride_clicks' },
     loadComponent: () =>
       import('../app/admin/ride-clicks/ride-clicks').then((m) => m.RideClicks),
   },
   {
     path: 'admin/user-reviews/:userId',
+    canActivate: [adminGuard],
+    data: { permission: 'users' },
     loadComponent: () =>
       import('../app/admin/user-reviews/user-reviews').then((m) => m.UserReviews),
   },
   {
     path: 'admin/blabla-rides',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/blabla-rides/blabla-rides').then((m) => m.BlablaRides),
   },
   {
     path: 'admin/categories',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/categories/categories').then((m) => m.Categories),
   },
   {
     path: 'admin/products',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/products/products').then((m) => m.Products),
   },
   {
     path: 'admin/orders',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/orders/orders').then((m) => m.Orders),
   },
   {
     path: 'admin/prescriptions',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/prescriptions/prescriptions').then((m) => m.Prescriptions),
   },
   {
     path: 'admin/medical-emergency',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/medical-emergency/medical-emergency').then((m) => m.MedicalEmergency),
   },
   {
     path: 'admin/tiffin-service',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
     loadComponent: () =>
       import('../app/admin/tiffin-service/tiffin-service').then((m) => m.AdminTiffinService),
   },
   {
+    path: 'admin/transactions',
+    canActivate: [adminGuard],
+    data: { permission: 'transactions' },
+    loadComponent: () =>
+      import('../app/admin/transactions/transactions').then((m) => m.Transactions),
+  },
+  {
+    path: 'admin/admin-access',
+    canActivate: [adminGuard],
+    data: { permission: 'super' },
+    loadComponent: () =>
+      import('../app/admin/admin-access-page/admin-access-page').then((m) => m.AdminAccessPage),
+  },
+  {
+    path: 'admin/payment-qr',
+    canActivate: [adminGuard],
+    data: { permission: 'payment_qr' },
+    loadComponent: () =>
+      import('../app/admin/payment-qr/payment-qr').then((m) => m.PaymentQr),
+  },
+  {
     path: 'admin/banners',
+    canActivate: [adminGuard],
+    data: { permission: 'banners' },
     loadComponent: () =>
       import('../app/admin/banners/banners').then((m) => m.AdminBanners),
   },
   {
     path: 'admin/jobs',
+    canActivate: [adminGuard],
+    data: { permission: 'jobs' },
     loadComponent: () =>
       import('../app/admin/jobs/jobs').then((m) => m.AdminJobs),
   },
   {
     path: 'admin/locations',
+    canActivate: [adminGuard],
+    data: { permission: 'locations' },
     loadComponent: () =>
       import('../app/admin/locations/locations').then((m) => m.AdminLocations),
   },
   {
     path: 'admin/ev-points',
+    canActivate: [adminGuard],
+    data: { permission: 'ev_points' },
     loadComponent: () => import('../app/admin/ev-points/ev-points').then((m) => m.AdminEvPoints),
   },
   {
     path: 'admin/ride-pricing',
+    canActivate: [adminGuard],
+    data: { permission: 'ride_pricing' },
     loadComponent: () =>
       import('../app/admin/ride-pricing/ride-pricing').then((m) => m.RidePricing),
   },
   {
     path: 'admin/registration-limit',
+    canActivate: [adminGuard],
+    data: { permission: 'registration_limit' },
     loadComponent: () =>
       import('../app/admin/registration-limit/registration-limit').then((m) => m.RegistrationLimit),
   },
   {
     path: 'admin/trustride-group',
+    canActivate: [adminGuard],
+    data: { permission: 'trustride_group' },
     loadComponent: () =>
       import('../app/admin/trustride-group/trustride-group').then((m) => m.TrustRideGroup),
   },
   {
     path: 'admin/reset-security',
+    canActivate: [adminGuard],
+    data: { permission: 'reset_security' },
     loadComponent: () =>
       import('../app/admin/reset-security/reset-security').then((m) => m.ResetSecurity),
   },

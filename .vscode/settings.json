@@ -20,7 +20,7 @@
           "backupOriginalFiles": true,
           "backupTo": "~/backup/TrustRideSRE/html",
           // static site — purane hashed bundles hata do
-          "deleteOriginalFiles": true,
+          "deleteOriginalFiles": false,
           "postCmd": "cd /var/www/TrustRideSRE/html && ls -la index.html ngsw.json firebase-messaging-sw.js"
         },
         "ssh": {

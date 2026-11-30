@@ -1,18 +1,21 @@
-import { Component, Inject, OnInit, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnInit, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { Adminservice } from '../../services/adminservice';
 
 interface WalletTx {
   _id: string;
-  role: 'rider' | 'passenger' | null;
+  type: 'admin_credit' | 'admin_debit' | 'ride_fee' | 'ride_refund';
+  amount: number; // + = wallet me aaya, - = wallet se gaya
+  balance_after: number | null;
   from: string;
   to: string;
-  seats: number | null;
-  fee_per_seat: number | null;
-  amount: number;
+  people: number | null;
+  fee_per_person: number | null;
+  note: string;
   created_at: string;
 }
 
@@ -21,6 +24,7 @@ interface WalletTx {
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     MatDialogModule,
     MatIconModule,
     MatButtonModule
@@ -28,23 +32,43 @@ interface WalletTx {
   templateUrl: './user-profile-dialog.html',
   styleUrls: ['./user-profile-dialog.css']
 })
-export class UserProfileDialog implements OnInit {
+export class UserProfileDialog implements OnInit, AfterViewInit {
   private adminService = inject(Adminservice);
+  private host = inject(ElementRef<HTMLElement>);
 
-  /** Wallet = user par platform ki kitni fee baaki hai, har complete ride ka record. */
+  /** Prepaid wallet: admin balance add karta hai, ride publish par fee katti hai. */
   walletLoading = signal(true);
   walletError = signal('');
-  walletDue = signal(0);
+  walletBalance = signal(0);
+  feePerPerson = signal(0);
   walletTx = signal<WalletTx[]>([]);
+
+  /** Balance add / kam karne ka form */
+  adjustAmount: number | null = null;
+  adjustNote = '';
+  adjusting = signal(false);
+  adjustMessage = signal('');
+  adjustFailed = signal(false);
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public user: any
   ) {}
 
   ngOnInit(): void {
+    this.loadWallet();
+  }
+
+  /** Wallet button se khula ho to wallet section screen par laao */
+  ngAfterViewInit(): void {
+    if (!this.user?.__focusWallet) return;
+    setTimeout(() => this.host.nativeElement.querySelector('.wallet-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
+
+  private loadWallet(): void {
     this.adminService.getUserWallet(this.user?._id).subscribe({
       next: (res: any) => {
-        this.walletDue.set(Number(res?.due) || 0);
+        this.walletBalance.set(Number(res?.balance) || 0);
+        this.feePerPerson.set(Number(res?.fee_per_person) || 0);
         this.walletTx.set(res?.transactions || []);
         this.walletLoading.set(false);
       },
@@ -53,6 +77,44 @@ export class UserProfileDialog implements OnInit {
         this.walletLoading.set(false);
       },
     });
+  }
+
+  /** type = 'credit' -> balance add, 'debit' -> balance kam (galti sudharne ke liye) */
+  adjustWallet(type: 'credit' | 'debit'): void {
+    const amount = Number(this.adjustAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      this.adjustFailed.set(true);
+      this.adjustMessage.set('Enter an amount greater than 0');
+      return;
+    }
+    this.adjusting.set(true);
+    this.adjustMessage.set('');
+    this.adminService
+      .adjustUserWallet(this.user?._id, { amount, type, note: this.adjustNote.trim() })
+      .subscribe({
+        next: (res: any) => {
+          this.adjusting.set(false);
+          this.adjustFailed.set(false);
+          this.adjustMessage.set(res?.message || 'Wallet updated');
+          this.adjustAmount = null;
+          this.adjustNote = '';
+          this.loadWallet();
+        },
+        error: (err: any) => {
+          this.adjusting.set(false);
+          this.adjustFailed.set(true);
+          this.adjustMessage.set(err?.error?.message || 'Could not update wallet');
+        },
+      });
+  }
+
+  txLabel(tx: WalletTx): string {
+    switch (tx.type) {
+      case 'admin_credit': return 'Added by admin';
+      case 'admin_debit': return 'Deducted by admin';
+      case 'ride_fee': return 'Ride completed';
+      case 'ride_refund': return 'Refund';
+    }
   }
 
   /** Read the travel-days array from whichever field the API returns */

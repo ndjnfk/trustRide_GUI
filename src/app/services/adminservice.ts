@@ -16,6 +16,10 @@ export interface AdminUser {
   email: string;
   name: string;
   role: string;
+  /** true = super admin (pura access) */
+  is_super?: boolean;
+  role_name?: string | null;
+  permissions?: string[];
 }
  
 export interface AdminLoginResponse {
@@ -317,8 +321,17 @@ private readonly API_URL = environment.apiUrl;
       .pipe(
         tap((res) => {
           if (res.success) {
-            
              AdminSessionHelper.setAdminToken(res.data.token)
+             // Role + tab permissions — sidebar aur route guard isi se chalte hain
+             AdminSessionHelper.setAdminUser({
+               id: res.data.user.id,
+               name: res.data.user.name,
+               email: res.data.user.email,
+               role: res.data.user.role,
+               is_super: res.data.user.is_super === true,
+               role_name: res.data.user.role_name ?? null,
+               permissions: res.data.user.permissions ?? [],
+             })
           }
         }),
         catchError(this.handleError)
@@ -759,6 +772,66 @@ updatePlatformFee(fee_per_seat: number): Observable<PlatformFeeResponse> {
   });
 }
 
+// ── Admin users, roles, transactions ──────────────────────
+/** Abhi ka role + permissions (role badalne par sidebar taaza karne ke liye) */
+getAdminMe(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/me`, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+
+getAdminRoles(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/roles`, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+createAdminRole(body: { name: string; description: string; permissions: string[] }): Observable<any> {
+  return this.http.post(`${this.API_URL}/admin/roles`, body, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+updateAdminRole(id: string, body: { name: string; description: string; permissions: string[] }): Observable<any> {
+  return this.http.put(`${this.API_URL}/admin/roles/${id}`, body, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+deleteAdminRole(id: string): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/roles/${id}`, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+
+getAdminUsers(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/admins`, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+createAdminUser(body: any): Observable<any> {
+  return this.http.post(`${this.API_URL}/admin/admins`, body, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+updateAdminUser(id: string, body: any): Observable<any> {
+  return this.http.put(`${this.API_URL}/admin/admins/${id}`, body, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+deleteAdminUser(id: string): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/admins/${id}`, { headers: AdminSessionHelper.getAuthHeaders() });
+}
+
+/** Wallet transaction history — params: type, q, from, to, page, limit */
+getTransactions(params: { [k: string]: string | number }): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/transactions`, {
+    headers: AdminSessionHelper.getAuthHeaders(),
+    params: params as any,
+  });
+}
+
+// ── Wallet top-up payment QR ──────────────────────────────
+getPaymentQr(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/settings/payment-qr`, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
+// Multipart — QR image file. Content-Type browser khud set karta hai.
+uploadPaymentQr(payload: FormData): Observable<any> {
+  return this.http.post(`${this.API_URL}/admin/settings/payment-qr`, payload, {
+    headers: this.authOnlyHeader()
+  });
+}
+
+deletePaymentQr(): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/settings/payment-qr`, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
 // ── Home page banners ─────────────────────────────────────
 getBanners(): Observable<any> {
   return this.http.get(`${this.API_URL}/admin/banners`, {
@@ -911,9 +984,16 @@ deleteJob(id: string): Observable<any> {
   });
 }
 
-// User ka wallet — total fee due + har ride ka fee record (eye dialog).
+// User ka wallet — balance + ledger (eye dialog).
 getUserWallet(userId: string): Observable<any> {
   return this.http.get(`${this.API_URL}/admin/userWallet/${userId}`, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
+// Rider ke wallet me balance add (credit) ya kam (debit) karo.
+adjustUserWallet(userId: string, body: { amount: number; type: 'credit' | 'debit'; note?: string }): Observable<any> {
+  return this.http.post(`${this.API_URL}/admin/userWallet/${userId}`, body, {
     headers: AdminSessionHelper.getAuthHeaders()
   });
 }

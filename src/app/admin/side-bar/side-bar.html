@@ -19,15 +19,15 @@
       <span class="nav-icon">📊</span>
       <span class="nav-label">Dashboard</span>
     </a> -->
-    <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('users')" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">👥</span>
       <span class="nav-label">Users</span>
     </a>
-    <a routerLink="/admin/rides" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('rides')" routerLink="/admin/rides" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">🚗</span>
       <span class="nav-label">Rides</span>
     </a>
-    <a routerLink="/admin/ride-clicks" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('ride_clicks')" routerLink="/admin/ride-clicks" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">📈</span>
       <span class="nav-label">Ride Clicks</span>
     </a>
@@ -65,37 +65,49 @@
       <span class="nav-icon">🍱</span>
       <span class="nav-label">Tiffin Service</span>
     </a> -->
-    <a routerLink="/admin/banners" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('transactions')" routerLink="/admin/transactions" routerLinkActive="active" (click)="closeSidebar()">
+      <span class="nav-icon">💳</span>
+      <span class="nav-label">Transactions</span>
+    </a>
+    <a *ngIf="can('payment_qr')" routerLink="/admin/payment-qr" routerLinkActive="active" (click)="closeSidebar()">
+      <span class="nav-icon">📲</span>
+      <span class="nav-label">Payment QR</span>
+    </a>
+    <a *ngIf="can('banners')" routerLink="/admin/banners" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">🖼️</span>
       <span class="nav-label">Home Banners</span>
     </a>
-    <a routerLink="/admin/jobs" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('jobs')" routerLink="/admin/jobs" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">💼</span>
       <span class="nav-label">Job Openings</span>
     </a>
-    <a routerLink="/admin/locations" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('locations')" routerLink="/admin/locations" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">📍</span>
       <span class="nav-label">Locations</span>
     </a>
-    <a routerLink="/admin/ev-points" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('ev_points')" routerLink="/admin/ev-points" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">⚡</span>
       <span class="nav-label">EV Charging Points</span>
     </a>
-    <a routerLink="/admin/ride-pricing" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('ride_pricing')" routerLink="/admin/ride-pricing" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">💰</span>
       <span class="nav-label">Ride Pricing</span>
     </a>
-    <a routerLink="/admin/registration-limit" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('registration_limit')" routerLink="/admin/registration-limit" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">🎯</span>
       <span class="nav-label">Registration Limit</span>
     </a>
-    <a routerLink="/admin/trustride-group" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('trustride_group')" routerLink="/admin/trustride-group" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">💬</span>
       <span class="nav-label">TrustRide Group</span>
     </a>
-    <a routerLink="/admin/reset-security" routerLinkActive="active" (click)="closeSidebar()">
+    <a *ngIf="can('reset_security')" routerLink="/admin/reset-security" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">🔑</span>
       <span class="nav-label">Reset Security</span>
+    </a>
+    <a *ngIf="isSuper()" routerLink="/admin/admin-access" routerLinkActive="active" (click)="closeSidebar()">
+      <span class="nav-icon">🛡️</span>
+      <span class="nav-label">Admin Access</span>
     </a>
     <!-- <a routerLink="/admin/bookings" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">📋</span>
@@ -111,7 +123,7 @@
     </a> -->
   </nav>
   <!-- Danger Zone -->
-<div class="danger-zone">
+<div class="danger-zone" *ngIf="isSuper()">
   <button 
     class="danger-btn" 
     (click)="clearRedis()"

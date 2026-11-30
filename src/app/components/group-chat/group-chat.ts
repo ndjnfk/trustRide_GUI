@@ -53,6 +53,7 @@ export class GroupChat implements OnInit, OnDestroy {
 
   @ViewChild('feed') feedEl?: ElementRef<HTMLElement>;
   @ViewChild('input') inputEl?: ElementRef<HTMLTextAreaElement>;
+  @ViewChild('file') fileEl?: ElementRef<HTMLInputElement>;
 
   readonly chatsEnabled = CHATS_ENABLED;
   private readonly API = String(environment.apiUrl).replace(/\/+$/, '');
@@ -78,6 +79,12 @@ export class GroupChat implements OnInit, OnDestroy {
   toastMsg = signal<{ text: string; err: boolean } | null>(null);
   online = signal(true);
   loading = signal(true);
+
+  // ── payment screenshot (image attach) ──
+  /** Bhejne ke liye chuni hui image + uska local preview URL */
+  attachment = signal<{ file: File; url: string } | null>(null);
+  /** Poori screen image viewer — chat ki image par tap karne par */
+  lightbox = signal<string | null>(null);
 
   private pendingMentions: { id: string; name: string }[] = [];
   private socket: Socket | null = null;
@@ -197,7 +204,7 @@ export class GroupChat implements OnInit, OnDestroy {
     };
     return t[m.reason] || 'You cannot send messages right now.';
   });
-  canSend = computed(() => !!this.me().can_write && !!this.text().trim());
+  canSend = computed(() => !!this.me().can_write && (!!this.text().trim() || !!this.attachment()));
 
   // ── lifecycle ──
   async ngOnInit() {
@@ -240,6 +247,8 @@ export class GroupChat implements OnInit, OnDestroy {
     clearInterval(this.pollTimer); clearInterval(this.meTimer); clearInterval(this.tickTimer);
     clearTimeout(this.toastTimer); clearTimeout(this.mentionTimer); clearTimeout(this.readTimer);
     if (!this.isBrowser) return;
+    const att = this.attachment();
+    if (att) URL.revokeObjectURL(att.url);
     window.removeEventListener('online', this.onOnline);
     window.removeEventListener('offline', this.onOffline);
     document.removeEventListener('visibilitychange', this.onVisible);
@@ -505,6 +514,39 @@ export class GroupChat implements OnInit, OnDestroy {
   }
   gotoNextMention() { const m = this.unseenMentions()[0]; if (m) this.gotoMessage(m.id); }
 
+  // ── payment screenshot ──
+  pickImage() {
+    if (!this.me().can_write) return;
+    this.fileEl?.nativeElement.click();
+  }
+
+  onImagePicked(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // same file dobara chunne par bhi change fire ho
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) {
+      return this.toast('Please choose a PNG, JPG or WebP screenshot.', true);
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      return this.toast('Image must be 5 MB or smaller.', true);
+    }
+    this.clearAttachment();
+    this.attachment.set({ file, url: URL.createObjectURL(file) });
+    this.inputEl?.nativeElement.focus();
+  }
+
+  clearAttachment() {
+    const att = this.attachment();
+    if (att) URL.revokeObjectURL(att.url);
+    this.attachment.set(null);
+  }
+
+  /** Server path => poora URL; local preview (blob:) jaisa ka waisa */
+  imgSrc(url: string) { return url.startsWith('blob:') ? url : this.API + url; }
+  openImage(url: string) { this.lightbox.set(this.imgSrc(url)); }
+  closeImage() { this.lightbox.set(null); }
+
   // ── composer ──
   onInput(ev: Event) {
     this.text.set((ev.target as HTMLTextAreaElement).value);
@@ -527,15 +569,19 @@ export class GroupChat implements OnInit, OnDestroy {
     const me = this.me();
     const input = this.inputEl?.nativeElement;
     const text = this.text().trim();
-    if (!text || !me.can_write) return;
-    const ments = this.pendingMentions.filter((m) => text.includes('@' + m.name));
+    const att = this.attachment();
+    if ((!text && !att) || !me.can_write) return;
+    // Image ke saath caption me tag nahi (sirf text message me)
+    const ments = att ? [] : this.pendingMentions.filter((m) => text.includes('@' + m.name));
     const reply = this.reply();
     const cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const optimistic = {
       id: cid, client_id: cid, type: 'user', sender_id: me.user_id, sender_name: 'You', text,
       mentions: ments.map((m) => ({ user_id: m.id, name: m.name })), reply, rides: [],
+      image_url: att?.url ?? null, // local preview — server reply aane par asli URL
       created_at: new Date().toISOString(), _pending: true,
     };
+    this.attachment.set(null); // URL abhi revoke nahi — optimistic bubble use kar raha hai
     this.text.set('');
     if (input) input.value = '';
     this.pendingMentions = [];
@@ -545,12 +591,20 @@ export class GroupChat implements OnInit, OnDestroy {
     this.addMessages([optimistic]);
     this.scrollBottom();
     try {
-      const { message } = await this.api('/trustridechat/messages', 'POST', {
-        text, mentions: ments.map((m) => m.id), client_id: cid, reply_to: reply?.id,
-      });
+      let body: any = { text, mentions: ments.map((m) => m.id), client_id: cid, reply_to: reply?.id };
+      if (att) {
+        body = new FormData();
+        body.append('image', att.file);
+        if (text) body.append('text', text);
+        body.append('client_id', cid);
+        if (reply?.id) body.append('reply_to', reply.id);
+      }
+      const { message } = await this.api('/trustridechat/messages', 'POST', body);
       this.addMessages([message]);
+      if (att) URL.revokeObjectURL(att.url);
     } catch (e: any) {
       this.removeMessage(cid);
+      if (att) this.attachment.set(att); // retry ke liye image wapas
       this.text.set(text);
       if (input) input.value = text;
       if (reply) this.startReply(reply.id, false);
@@ -645,7 +699,7 @@ export class GroupChat implements OnInit, OnDestroy {
     const m = this.messages().find((x) => x.id === id);
     if (!m || !this.me().can_write) return;
     this.openActions.set(null);
-    this.reply.set({ id: m.id, sender_id: m.sender_id, sender_name: m.sender_name, text: String(m.text || '').slice(0, 160) });
+    this.reply.set({ id: m.id, sender_id: m.sender_id, sender_name: m.sender_name, text: String(m.text || '').slice(0, 160) || (m.image_url || m.image_locked ? '📷 Photo' : '') });
     const input = this.inputEl?.nativeElement;
     if (input && tag && !this.isOwn(m) && m.type === 'user' && m.sender_id && !input.value.includes('@' + m.sender_name)) {
       input.value = `@${m.sender_name} ` + input.value.replace(/^\s+/, '');

@@ -293,6 +293,83 @@ button {
 .header__wallet-head { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
 .header__wallet-head strong { font-size: 1.5rem; color: #b45309; line-height: 1.2; }
 .header__wallet-head small { font-size: 0.72rem; color: #6b7a99; }
+.header__wallet-link {
+  display: block;
+  margin: 0 6px 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f1f5fd;
+  color: #0b2a5b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.header__wallet-link:hover { background: #e4ecfb; }
+.header__wallet-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 12px);
+  margin: 0 6px 6px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: #0b2a5b;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.header__wallet-add svg { width: 15px; height: 15px; }
+.header__wallet-add:hover { background: #12397a; }
+
+/* Wallet top-up QR popup */
+.wallet-qr-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 27, 63, 0.55);
+}
+.wallet-qr-modal {
+  position: relative;
+  width: min(340px, 100%);
+  padding: 22px 20px 20px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(11, 27, 63, 0.3);
+  text-align: center;
+}
+.wallet-qr-modal h3 { margin: 0 0 14px; font-size: 1.05rem; font-weight: 700; color: #0b1b3f; }
+.wallet-qr-img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 12px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #e3e8f2;
+  border-radius: 12px;
+}
+.wallet-qr-modal p { margin: 0; font-size: 0.8rem; color: #6b7a99; }
+.wallet-qr-empty { padding: 18px 0; }
+.wallet-qr-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #6b7a99;
+  cursor: pointer;
+}
 @media (max-width: 480px) {
   .header__wallet { padding: 0 9px; font-size: 0.8rem; }
 }

@@ -1,0 +1,75 @@
+<div class="wh-page">
+  <div class="wh-container">
+
+    <h1 class="wh-title">My Wallet</h1>
+
+    <!-- Balance -->
+    <section class="wh-balance">
+      <div>
+        <span class="wh-balance__label">Wallet balance</span>
+        <strong class="wh-balance__amount" [class.wh-balance__amount--neg]="(data?.balance ?? 0) < 0">
+          ₹{{ data?.balance ?? 0 | number: '1.0-2' }}
+        </strong>
+      </div>
+      <div class="wh-summary" *ngIf="data">
+        <div class="wh-pill wh-pill--in">
+          <span>Added</span>
+          <b>+₹{{ data.summary.added | number: '1.0-2' }}</b>
+        </div>
+        <div class="wh-pill wh-pill--out">
+          <span>Deducted</span>
+          <b>−₹{{ data.summary.deducted | number: '1.0-2' }}</b>
+        </div>
+      </div>
+    </section>
+
+    <p class="wh-note" *ngIf="data">
+      Showing the last {{ data.retention_days }} days. Older transactions are deleted automatically.
+    </p>
+
+    <div class="wh-error" *ngIf="error">
+      {{ error }}
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+
+    <!-- List -->
+    <section class="wh-list" [class.wh-list--loading]="loading">
+      <div class="wh-empty" *ngIf="!loading && !error && data && data.transactions.length === 0">
+        <div class="wh-empty__icon">🧾</div>
+        <b>No transactions yet</b>
+        <span>When money is added to your wallet or a ride fee is deducted, it will show up here.</span>
+      </div>
+
+      <div class="wh-skeleton" *ngIf="loading && !data">Loading your transactions…</div>
+
+      <article class="wh-item" *ngFor="let tx of data?.transactions">
+        <div class="wh-item__icon" [class.wh-item__icon--in]="tx.direction === 'in'" [class.wh-item__icon--out]="tx.direction === 'out'">
+          {{ tx.direction === 'in' ? '+' : '−' }}
+        </div>
+        <div class="wh-item__body">
+          <div class="wh-item__title">{{ tx.title }}</div>
+          <div class="wh-item__detail" *ngIf="tx.detail">{{ tx.detail }}</div>
+          <div class="wh-item__date">{{ tx.created_at | date: 'dd MMM yyyy, hh:mm a' }}</div>
+        </div>
+        <div class="wh-item__amount">
+          <span [class.wh-in]="tx.direction === 'in'" [class.wh-out]="tx.direction === 'out'">
+            {{ tx.direction === 'in' ? '+' : '−' }}₹{{ abs(tx.amount) | number: '1.0-2' }}
+          </span>
+          <small *ngIf="tx.balance_after !== null">Balance ₹{{ tx.balance_after | number: '1.0-2' }}</small>
+        </div>
+      </article>
+    </section>
+
+    <!-- Pagination -->
+    <nav class="wh-pager" *ngIf="data && data.pages > 1" aria-label="Transaction pages">
+      <button type="button" (click)="goTo(page - 1)" [disabled]="page <= 1 || loading">‹ Prev</button>
+      <button type="button" class="wh-pager__num" *ngFor="let n of pageNumbers"
+        [class.active]="n === page" (click)="goTo(n)" [disabled]="loading">{{ n }}</button>
+      <button type="button" (click)="goTo(page + 1)" [disabled]="page >= data.pages || loading">Next ›</button>
+    </nav>
+    <p class="wh-count" *ngIf="data && data.total > 0">
+      {{ data.total }} transaction{{ data.total === 1 ? '' : 's' }} · page {{ page }} of {{ data.pages }}
+    </p>
+
+  </div>
+</div>

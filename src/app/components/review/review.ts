@@ -6,7 +6,7 @@ import { AuthHelper } from '../../helpers/auth-helper';
 import { Ride } from '../../services/ride';
 import { AuthService } from '../../services/auth';
 import { Snackbar } from '../../services/snackbar';
-import { getSkippedReviewRides, markReviewRideSkipped } from '../../helpers/review-skip';
+import { getSkippedReviewRides, markReviewRideSkipped, unmarkReviewRideSkipped } from '../../helpers/review-skip';
 
 @Component({
   selector: 'app-review',
@@ -174,9 +174,11 @@ export class Review {
         this.router.navigate(['/dashboard']);
       },
       error: () => {
-        // Backend fail hua to bhi user ko yahan mat rok — local guard laga hua hai
+        // Server ne skip save nahi kiya — review abhi bhi pending hai (nayi booking / publish
+        // rukegi). Isliye ise "skipped" mat maano: guard hatao, user yahin rahe, dobara try kare.
+        unmarkReviewRideSkipped(rideId);
         this.isSkipping = false;
-        this.router.navigate(['/dashboard']);
+        this.snackBar.error('Could not skip right now. Please try again, or submit your review.');
       }
     });
   }

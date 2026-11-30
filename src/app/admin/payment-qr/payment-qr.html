@@ -1,0 +1,57 @@
+<div class="admin-wrapper">
+  <app-side-bar></app-side-bar>
+  <main class="admin-main">
+    <div class="limit-container qr-container">
+
+      <div class="page-header d-flex align-items-center gap-2 mb-4">
+        <h1 class="page-title m-0">Payment QR</h1>
+      </div>
+
+      <div class="card limit-card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted mb-4">
+            Upload the QR code riders should pay to when they want to add money to their wallet.
+            It shows up when a rider opens the wallet in the header and taps <b>Add money</b>.
+            After a rider pays, add the balance from <b>Users → Wallet</b>.
+          </p>
+
+          <div class="text-muted mb-3" *ngIf="loading">Loading current QR…</div>
+
+          <div class="qr-grid" *ngIf="!loading">
+            <!-- Abhi live -->
+            <div class="qr-box">
+              <div class="qr-label">Current QR</div>
+              <div class="qr-frame">
+                <img *ngIf="currentUrl" [src]="imageBase + currentUrl" alt="Current payment QR" />
+                <span *ngIf="!currentUrl" class="qr-empty">No QR uploaded yet</span>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2"
+                *ngIf="currentUrl" (click)="remove()" [disabled]="saving">Remove QR</button>
+            </div>
+
+            <!-- Naya chuna hua -->
+            <div class="qr-box">
+              <div class="qr-label">{{ currentUrl ? 'Replace with' : 'Upload QR' }}</div>
+              <div class="qr-frame">
+                <img *ngIf="previewUrl" [src]="previewUrl" alt="New QR preview" />
+                <span *ngIf="!previewUrl" class="qr-empty">Choose an image</span>
+              </div>
+              <input #fileInput type="file" class="form-control form-control-sm mt-2"
+                accept="image/png,image/jpeg,image/webp" (change)="onFileChosen($event)" [disabled]="saving" />
+              <small class="text-muted">PNG, JPG or WebP · up to 4 MB</small>
+              <div class="d-flex gap-2 mt-2" *ngIf="file">
+                <button type="button" class="btn btn-primary btn-sm" (click)="save(fileInput)" [disabled]="saving">
+                  {{ saving ? 'Saving…' : 'Save QR' }}
+                </button>
+                <button type="button" class="btn btn-light btn-sm" (click)="cancelChoice(fileInput)" [disabled]="saving">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-danger py-2 mt-3 mb-0" *ngIf="error">{{ error }}</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>

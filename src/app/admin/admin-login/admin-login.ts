@@ -8,6 +8,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AdminSessionHelper } from '../../helpers/admin-session-helper';
 import { CommonModule } from '@angular/common';
 import { MaterialModule } from '../../shared/material/material-module';
+import { firstAllowedAdminRoute } from '../admin-access';
 
 @Component({
   selector: 'app-admin-login',
@@ -42,8 +43,8 @@ export class AdminLogin {
     }
 
     // Agar pehle se logged in hai toh dashboard pe bhejo
-    if (AdminSessionHelper.isAdminLoggedIn()) {
-      this.router.navigate(['/admin/dashboard']);
+    if (AdminSessionHelper.isAdminLoggedIn() && AdminSessionHelper.getAdminUser()) {
+      this.router.navigate([firstAllowedAdminRoute()]);
     }
   }
  
@@ -81,7 +82,8 @@ export class AdminLogin {
         this.isLoading = false;
         this.showSnackBar(`Welcome back, ${res.data.user.name}! 🎉`, 'success');
         setTimeout(() => {
-          this.router.navigate(['/admin/dashboard']);
+          // Staff admin ko apna pehla allowed tab (sabko Users nahi milta)
+          this.router.navigate([firstAllowedAdminRoute()]);
         }, 800);
       },
       error: (err: Error) => {

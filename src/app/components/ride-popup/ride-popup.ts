@@ -12,7 +12,9 @@ export interface Ride {
   to: string;
   departure_time: string;
   available_seats: number;
-  price_per_seat: number;
+  price_per_seat: number;
+  /** TrustRide fee per seat — passenger ko price + fee dikhta hai (0 = purani ride) */
+  platform_fee_per_seat?: number;
   status: string;
 }
 

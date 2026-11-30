@@ -11,6 +11,7 @@ import { AuthHelper } from '../../helpers/auth-helper';
 import { PwaInstallService } from '../../services/pwa-install';
 import { ChatService } from '../../services/chat-service';
 import { WalletResponse, WalletService } from '../../services/wallet-service';
+import { environment } from '../../../../environment';
 
 @Component({
   selector: 'app-header',
@@ -23,6 +24,8 @@ export class Header {
   isMobileMenuOpen = false;
   isUserDropdownOpen = false;
   isWalletOpen = false;
+  /** Wallet top-up QR popup */
+  isQrOpen = false;
   /** Wallet (platform fee baaki) — null = abhi load nahi hua / login nahi */
   wallet: WalletResponse | null = null;
   private navSub?: Subscription;
@@ -126,9 +129,32 @@ getInitials(name: string): string {
       return;
     }
     this.walletService.getWallet().subscribe({
-      next: (res) => { this.wallet = res?.success ? res : null; },
+      // Passenger account me wallet nahi dikhta — sirf rider / both ko
+      next: (res) => { this.wallet = res?.success && res.show_wallet !== false ? res : null; },
       error: () => { /* wallet chip purana hi rahe */ },
     });
+  }
+
+  /** Admin ka upload kiya QR - poora URL (null = abhi nahi lagaya) */
+  get qrSrc(): string | null {
+    const path = this.wallet?.qr_url;
+    return path ? environment.apiUrl.replace(/\/$/, '') + path : null;
+  }
+
+  openQr(e: MouseEvent): void {
+    e.stopPropagation();
+    this.isWalletOpen = false;
+    this.isQrOpen = true;
+    this.refreshWallet(); // admin ne naya QR lagaya ho to taaza mile
+  }
+
+  closeQr(): void {
+    this.isQrOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.isQrOpen = false;
   }
 
   toggleWallet(e: MouseEvent): void {

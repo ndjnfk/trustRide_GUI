@@ -1,0 +1,109 @@
+<div class="admin-wrapper">
+  <app-side-bar></app-side-bar>
+  <main class="admin-main">
+    <div class="tx-container">
+
+      <div class="page-header d-flex align-items-center gap-2 mb-3">
+        <h1 class="page-title m-0">Transactions</h1>
+      </div>
+
+      <!-- Summary -->
+      <div class="tx-summary">
+        <div class="tx-card tx-card--green">
+          <span class="tx-card__label">Total received</span>
+          <span class="tx-card__value">₹{{ summary.received | number: '1.0-2' }}</span>
+        </div>
+        <div class="tx-card">
+          <span class="tx-card__label">Payments</span>
+          <span class="tx-card__value">{{ summary.payments }}</span>
+        </div>
+        <div class="tx-card">
+          <span class="tx-card__label">Users who paid</span>
+          <span class="tx-card__value">{{ summary.payers }}</span>
+        </div>
+      </div>
+      <small class="text-muted d-block mb-3">Totals follow the filters below (date range and user search).</small>
+
+      <!-- Filters -->
+      <form class="tx-filters" (ngSubmit)="apply()">
+        <div>
+          <label class="form-label">Show</label>
+          <select class="form-select form-select-sm" [(ngModel)]="type" name="type" (change)="apply()">
+            <option *ngFor="let t of types" [value]="t.value">{{ t.label }}</option>
+          </select>
+        </div>
+        <div class="tx-filters__grow">
+          <label class="form-label">User</label>
+          <input class="form-control form-control-sm" placeholder="Name, email or phone"
+            [(ngModel)]="search" name="search" />
+        </div>
+        <div>
+          <label class="form-label">From</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="from" name="from" />
+        </div>
+        <div>
+          <label class="form-label">To</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="to" name="to" />
+        </div>
+        <div class="tx-filters__actions">
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          <button type="button" class="btn btn-light btn-sm" (click)="reset()">Reset</button>
+        </div>
+      </form>
+
+      <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+
+      <!-- Table -->
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table tx-table mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>User</th>
+                <th>Type</th>
+                <th class="num">Amount</th>
+                <th class="num">Balance after</th>
+                <th>Added by</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="loading">
+                <td colspan="7" class="text-center text-muted py-4">Loading…</td>
+              </tr>
+              <tr *ngIf="!loading && rows.length === 0">
+                <td colspan="7" class="text-center text-muted py-4">No transactions found.</td>
+              </tr>
+              <tr *ngFor="let tx of rows">
+                <td data-label="Date" class="nowrap">{{ tx.created_at | date: 'dd MMM yyyy, hh:mm a' }}</td>
+                <td data-label="User">
+                  <div class="fw-semibold">{{ tx.user.name }}</div>
+                  <small class="text-muted">{{ tx.user.email }}<span *ngIf="tx.user.phone"> · {{ tx.user.phone }}</span></small>
+                </td>
+                <td data-label="Type">
+                  <span class="tx-badge" [class.tx-badge--in]="tx.amount > 0" [class.tx-badge--out]="tx.amount < 0">{{ label(tx) }}</span>
+                  <div class="text-muted small" *ngIf="tx.from || tx.to">{{ tx.from || '—' }} → {{ tx.to || '—' }}</div>
+                </td>
+                <td data-label="Amount" class="num fw-semibold" [class.tx-in]="tx.amount > 0" [class.tx-out]="tx.amount < 0">
+                  {{ tx.amount > 0 ? '+' : '−' }}₹{{ (tx.amount < 0 ? -tx.amount : tx.amount) | number: '1.0-2' }}
+                </td>
+                <td data-label="Balance after" class="num">{{ tx.balance_after != null ? '₹' + (tx.balance_after | number: '1.0-2') : '—' }}</td>
+                <td data-label="Added by">{{ addedByName }}</td>
+                <td data-label="Note" class="text-muted small">{{ noteOf(tx) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="tx-pager" *ngIf="pages > 1">
+        <button class="btn btn-light btn-sm" (click)="goTo(page - 1)" [disabled]="page <= 1 || loading">‹ Prev</button>
+        <span>Page {{ page }} of {{ pages }} · {{ total }} entries</span>
+        <button class="btn btn-light btn-sm" (click)="goTo(page + 1)" [disabled]="page >= pages || loading">Next ›</button>
+      </div>
+
+    </div>
+  </main>
+</div>

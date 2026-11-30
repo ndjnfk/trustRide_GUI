@@ -377,10 +377,13 @@ loadUsers(): void {
       verticalPosition: 'top'
     });
   }
-  openProfile(user: User): void {
+  /** focusWallet = true → dialog seedha Wallet section par (balance add karne ke liye) */
+  openProfile(user: User, focusWallet = false): void {
   this.dialog.open(UserProfileDialog, {
-    data: user,
-    width: '750px',
+    data: { ...user, __focusWallet: focusWallet },
+    width: '560px',
+    maxWidth: '94vw',
+    maxHeight: '92vh',
     panelClass: 'profile-dialog-container'
   });
 }

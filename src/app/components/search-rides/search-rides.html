@@ -144,7 +144,7 @@
             </span>
           </div>
           <div class="rp-price">
-            &#8377;{{ ride.price_per_seat }}<span class="rp-per">/seat</span>
+            &#8377;{{ ride.price_per_seat + (ride.platform_fee_per_seat || 0) }}<span class="rp-per">/seat</span>
           </div>
         </div>
 

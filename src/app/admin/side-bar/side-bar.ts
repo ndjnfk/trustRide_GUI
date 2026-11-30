@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 
 import { Router, RouterLink } from '@angular/router';
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit } from '@angular/core';
 import { MaterialModule } from '../../shared/material/material-module';
 import { Adminservice } from '../../services/adminservice';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AdminSessionHelper } from '../../helpers/admin-session-helper';
 
 @Component({
   selector: 'app-side-bar',
@@ -12,7 +13,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.css',
 })
-export class SideBar {
+export class SideBar implements OnInit {
    isCollapsed = false;
  
   menuItems = [
@@ -23,6 +24,26 @@ export class SideBar {
   ];
  
   constructor(private router: Router,  private adminService: Adminservice,  private snackBar: MatSnackBar) {}
+
+  /** Role badal gaya ho to sidebar naye tabs dikhaye — server se taaza permissions */
+  ngOnInit(): void {
+    if (!AdminSessionHelper.isAdminLoggedIn()) return;
+    this.adminService.getAdminMe().subscribe({
+      next: (res: any) => {
+        if (res?.user) AdminSessionHelper.setAdminUser(res.user);
+      },
+      error: () => { /* 401 par interceptor login par bhej deta hai */ },
+    });
+  }
+
+  /** Is tab ki permission hai? (super admin ko sab) */
+  can(permission: string): boolean {
+    return AdminSessionHelper.can(permission);
+  }
+
+  isSuper(): boolean {
+    return AdminSessionHelper.isSuperAdmin();
+  }
  
   // toggleSidebar() {
   //   this.isCollapsed = !this.isCollapsed;

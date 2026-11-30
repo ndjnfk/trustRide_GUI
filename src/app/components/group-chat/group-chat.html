@@ -56,7 +56,16 @@
                     <span class="gc-who" [style.color]="'hsl(' + hue(row.m.sender_name) + ' 65% 46%)'">{{ row.m.sender_name }}</span>
                   }
                   @if (row.m.reply) { <ng-container *ngTemplateOutlet="quoteTpl; context: { $implicit: row.m.reply }"></ng-container> }
-                  <span class="gc-txt"><ng-container *ngTemplateOutlet="textTpl; context: { $implicit: row.m }"></ng-container></span>
+                  @if (row.m.image_url) {
+                    <button type="button" class="gc-img" aria-label="Open screenshot" (click)="openImage(row.m.image_url); $event.stopPropagation()">
+                      <img [src]="imgSrc(row.m.image_url)" alt="Screenshot shared in the group" loading="lazy" />
+                    </button>
+                  } @else if (row.m.image_locked) {
+                    <div class="gc-img-locked">🔒 Screenshot — visible to group members only</div>
+                  }
+                  @if (row.m.text) {
+                    <span class="gc-txt"><ng-container *ngTemplateOutlet="textTpl; context: { $implicit: row.m }"></ng-container></span>
+                  }
                   @if (isLong(row.m)) {
                     <button type="button" class="gc-more" (click)="toggleExpand(row.m)">{{ expanded().has(row.m.id) ? 'Show less' : 'Read more' }}</button>
                   }
@@ -125,8 +134,19 @@
               <button type="button" class="gc-reply-bar__x" aria-label="Cancel reply" (click)="cancelReply()">✕</button>
             </div>
           }
+          @if (attachment(); as a) {
+            <div class="gc-attach-prev">
+              <img [src]="a.url" alt="Selected screenshot" />
+              <div><b>Payment screenshot</b><span>Add a caption (optional), then send</span></div>
+              <button type="button" (click)="clearAttachment()" aria-label="Remove screenshot">✕</button>
+            </div>
+          }
           <form class="gc-composer__form" autocomplete="off" (submit)="$event.preventDefault(); send()">
-            <textarea #input rows="1" maxlength="5000" placeholder="Message the group…  (@ to tag)" enterkeyhint="send"
+            <button type="button" class="gc-attach" aria-label="Attach payment screenshot" title="Send payment screenshot" (click)="pickImage()">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
+            </button>
+            <input #file type="file" class="gc-file" accept="image/png,image/jpeg,image/webp" (change)="onImagePicked($event)" tabindex="-1" aria-hidden="true" />
+            <textarea #input rows="1" maxlength="5000" [placeholder]="attachment() ? 'Add a caption (optional)…' : 'Message the group…  (@ to tag)'" enterkeyhint="send"
               (input)="onInput($event)" (click)="onInputForMention()" (keydown)="onKey($event)" (blur)="hideMentionPop()"></textarea>
             <button type="submit" class="gc-send" aria-label="Send" [disabled]="!canSend()">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/></svg>
@@ -247,6 +267,13 @@
 </ng-template>
 
 <!-- quoted reply -->
+@if (lightbox(); as src) {
+  <div class="gc-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot" (click)="closeImage()">
+    <img [src]="src" alt="Screenshot" (click)="$event.stopPropagation()" />
+    <button type="button" class="gc-lightbox__close" (click)="closeImage()" aria-label="Close">✕</button>
+  </div>
+}
+
 <ng-template #quoteTpl let-r>
   <button type="button" class="gc-quote" (click)="gotoMessage(r.id)" [style.--q]="'hsl(' + hue(r.sender_name) + ' 65% 46%)'">
     <b>{{ replyName(r) }}</b>

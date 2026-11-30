@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Profileresponse, ProfileService, TravelDay, Vehicle } from '../../servies/profile-service';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { LowBalanceDialog } from '../low-balance-dialog/low-balance-dialog';
 import { Snackbar } from '../../services/snackbar';
 import { environment } from '../../../../environment';
 import { forkJoin } from 'rxjs';
@@ -261,8 +262,20 @@ export class EditProfile implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Update error', err)
         const msg = err?.error?.message || 'Something went wrong. Please try again.'
-        this.snackbar.error(`Error: ${msg}`)
         this.isSaving = false
+
+        // Rider / both banne ke liye wallet me ₹250 chahiye — low balance popup
+        if (err?.status === 402 && err?.error?.code === 'INSUFFICIENT_WALLET') {
+          this.selectedRole = this.currentRole   // role badla nahi, selection wapas
+          this.snackbar.error(msg)
+          this.dialog.open(LowBalanceDialog, {
+            width: '380px',
+            maxWidth: '92vw',
+            data: { purpose: 'role', required: err.error.required, balance: err.error.balance },
+          })
+          return
+        }
+        this.snackbar.error(`Error: ${msg}`)
       }
     })
   }
