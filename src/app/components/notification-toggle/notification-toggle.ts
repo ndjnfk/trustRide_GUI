@@ -67,7 +67,10 @@ export class NotificationToggle implements OnInit {
         this.pushState = state;
         if (state === 'on') this.snackBar.success('Notifications turned on');
         else if (state === 'blocked') this.snackBar.error('Notifications are blocked in the browser settings');
-        else this.snackBar.error('Could not turn on notifications. Please try again.');
+        else {
+          const why = this.push.lastError;
+          this.snackBar.error('Could not turn on notifications. Please try again.' + (why ? ` (${why})` : ''));
+        }
       }
     } catch (err: any) {
       this.snackBar.error(err?.error?.message || 'Could not update notification setting');

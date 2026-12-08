@@ -4,11 +4,28 @@
     <header class="gc-top">
       <div class="gc-top__title">
         <h1>{{ me().room?.name || 'TrustRide Chat' }}</h1>
-        <p>{{ subtitle() }}</p>
+        <p>{{ subtitle() }}@if (onlineCount()) { · @if (me().is_member) { <button type="button" class="gc-online-link" (click)="toggleOnline(); $event.stopPropagation()">{{ onlineCount() }} online</button> } @else { {{ onlineCount() }} online } }</p>
       </div>
       <button type="button" class="gc-icon-btn" aria-label="Menu" (click)="menuOpen.set(!menuOpen()); $event.stopPropagation()">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
+      @if (onlineOpen()) {
+        <div class="gc-backdrop" (click)="onlineOpen.set(false)"></div>
+        <div class="gc-online-pop" role="dialog" aria-label="Online members">
+          @if (onlineLoading()) { <div class="gc-online-pop__empty">Loading…</div> }
+          @else if (onlineErr()) { <div class="gc-online-pop__empty">{{ onlineErr() }}</div> }
+          @else if (!onlineUsers().length) { <div class="gc-online-pop__empty">No one online</div> }
+          @else {
+            <div class="gc-online-pop__head">ONLINE · {{ onlineUsers().length }}</div>
+            @for (u of onlineUsers(); track u.id) {
+              <div class="gc-online-pop__row">
+                <span class="gc-online-pop__av" [style.background]="'hsl(' + hue(u.name) + ' 62% 48%)'">{{ initial(u.name) }}</span>
+                <span class="gc-online-pop__name">{{ u.name }}{{ u.id === me().user_id ? ' (you)' : '' }}</span>
+              </div>
+            }
+          }
+        </div>
+      }
       @if (menuOpen()) {
         <div class="gc-backdrop" (click)="menuOpen.set(false)"></div>
         <div class="gc-menu" role="menu">
@@ -256,7 +273,7 @@
     <div class="gc-ride__foot">
       <span class="gc-avatar" [style.background]="'hsl(' + hue(e.card.rider) + ' 62% 48%)'">{{ initial(e.card.rider) }}</span>
       <span class="gc-ride__rider">{{ e.card.rider }}</span>
-      @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">Cancelled</span> }
+      @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">{{ e.card.deleted ? 'Deleted' : 'Cancelled' }}</span> }
       @else if (e.status === 'gone') { <span class="gc-pill gc-pill--gone">Departed</span> }
       @else { <span class="gc-pill gc-pill--open">Open</span> }
     </div>

@@ -1,5 +1,7 @@
-<div class="profile-dialog">
+<div class="profile-dialog" [class.wallet-only]="user?.__focusWallet">
 
+  <!-- Wallet icon se khulne par sirf wallet dikhao; baaki profile details hide -->
+  @if (!user?.__focusWallet) {
   <div class="profile-header">
 
     <div class="avatar">
@@ -86,6 +88,7 @@
       <span class="travel-empty">No travel days set</span>
     </ng-template>
   </div>
+  }
 
   <!-- Wallet - prepaid balance (admin add karta hai, ride publish par fee katti hai) -->
   <div class="wallet-section">

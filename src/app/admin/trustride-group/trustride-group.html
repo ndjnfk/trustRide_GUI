@@ -19,6 +19,9 @@
           <button class="btn btn-outline-danger" (click)="clearChat('rides')" [disabled]="clearing">
             {{ clearing === 'rides' ? 'Clearing…' : 'Clear rides' }}
           </button>
+          <button class="btn btn-outline-secondary" (click)="toggleRides()">
+            {{ showRides ? 'Hide ride messages' : 'Ride messages' }}
+          </button>
           <button class="btn btn-primary" (click)="showAdd = !showAdd">
             {{ showAdd ? 'Close' : '+ Add member' }}
           </button>
@@ -40,6 +43,45 @@
             <button class="btn btn-sm btn-success" (click)="add(m)" [disabled]="busyId === m.user_id">
               {{ busyId === m.user_id ? 'Adding…' : 'Add' }}
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ride messages: edit / delete -->
+      <div class="card border-0 shadow-sm mb-3" *ngIf="showRides">
+        <div class="card-body">
+          <h2 class="section-title">Ride messages in the group chat</h2>
+          <p class="text-muted small">Editing or deleting here changes only the group chat, not the actual ride.</p>
+          <div class="text-muted small" *ngIf="ridesLoading && !ridePosts.length">Loading…</div>
+          <div class="text-muted small" *ngIf="!ridesLoading && !ridePosts.length">No ride messages.</div>
+
+          <div class="ride-row" *ngFor="let p of ridePosts">
+            <div class="add-row">
+              <div>
+                <div class="m-name">{{ p.card.from }} → {{ p.card.to }}</div>
+                <div class="m-sub">
+                  {{ p.card.when }} · ₹{{ p.card.price }} · {{ p.card.seats }} seats · {{ p.card.rider }}
+                  · {{ p.messages }} message(s)<span *ngIf="p.cancelled"> · Cancelled</span>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" (click)="editRide(p)" [disabled]="rideBusy === p.card.id">Edit</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteRide(p)" [disabled]="rideBusy === p.card.id">Delete</button>
+              </div>
+            </div>
+
+            <form class="row g-2 pb-3" *ngIf="editing?.id === p.card.id" (ngSubmit)="saveRide()">
+              <label class="col-md-4 m-sub">From<input class="form-control" name="from" [(ngModel)]="editing.from" required /></label>
+              <label class="col-md-4 m-sub">To<input class="form-control" name="to" [(ngModel)]="editing.to" required /></label>
+              <label class="col-md-4 m-sub">Rider<input class="form-control" name="rider" [(ngModel)]="editing.rider" required /></label>
+              <label class="col-md-4 m-sub">Date and time<input type="datetime-local" class="form-control" name="departure_time" [(ngModel)]="editing.departure_time" required /></label>
+              <label class="col-md-4 m-sub">Seats<input type="number" min="0" max="20" class="form-control" name="seats" [(ngModel)]="editing.seats" required /></label>
+              <label class="col-md-4 m-sub">Price (₹)<input type="number" min="0" class="form-control" name="price" [(ngModel)]="editing.price" required /></label>
+              <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary" [disabled]="rideBusy === p.card.id">{{ rideBusy === p.card.id ? 'Saving…' : 'Save' }}</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editing = null">Cancel</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>

@@ -17,6 +17,7 @@ import { AsyncPipe } from '@angular/common';
 import { filter } from 'rxjs/operators'
 import { HealthComponent } from './components/health/health';
 import { Charts } from './components/charts/charts';
+import { Seo } from './seo/seo';
 import { GroupChatUnread } from './services/group-chat-unread';
 import { CartFab } from './marketplace-components/cart-fab/cart-fab';
 
@@ -39,6 +40,7 @@ export class App {
 
   private router = inject(Router);
   protected loader = inject(LoaderServices);
+  private seo = inject(Seo);
   private appMode = inject(AppModeService);
   private platformId = inject(PLATFORM_ID);
   private injector = inject(Injector);
@@ -116,6 +118,7 @@ ngOnInit() {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
         const url = event.urlAfterRedirects
+        this.seo.apply(url)
         this.isAdminRoute = url.startsWith('/admin')
         this.adminRoute.set(this.isAdminRoute)
         this.isMarketplaceRoute = url.startsWith('/marketplace')

@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "build:new-design": "ng build --base-href /new-design/",
+    "build:web": "ng build --configuration web && node scripts/seo-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:realtime-app": "node dist/realtime-app/server/server.mjs",

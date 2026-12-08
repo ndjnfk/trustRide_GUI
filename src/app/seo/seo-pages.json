@@ -1,0 +1,13 @@
+{
+  "site": "https://trustridesre.com",
+  "pages": {
+    "/dashboard": { "title": "TrustRides: Saharanpur to Gurgaon Carpool Rides", "h1": "Carpool between Saharanpur and Gurgaon", "description": "Book or publish shared car rides between Saharanpur and Gurgaon on TrustRides. See seats, timing and fare per seat before you book." },
+    "/search-rides": { "title": "Search Shared Car Rides by Route and Date | TrustRides", "h1": "Search shared rides", "description": "Search TrustRides carpool rides by pickup, drop and travel date, then compare available seats, departure time and price per seat." },
+    "/trustride-rides": { "title": "Upcoming Carpool Rides Open for Booking | TrustRides", "h1": "Upcoming TrustRides carpool rides", "description": "Browse upcoming carpool rides published on TrustRides, with route, departure time, free seats and fare per seat for each ride." },
+    "/rides/saharanpur-gurgaon": { "title": "Saharanpur to Gurgaon Carpool Rides | TrustRides", "h1": "Saharanpur to Gurgaon rides", "description": "See shared car rides from Saharanpur to Gurgaon with departure time, available seats and fare per seat, and book your seat online." },
+    "/rides/gurgaon-saharanpur": { "title": "Gurgaon to Saharanpur Carpool Rides | TrustRides", "h1": "Gurgaon to Saharanpur rides", "description": "See shared car rides from Gurgaon to Saharanpur with departure time, available seats and fare per seat, and book your seat online." },
+    "/ev-points": { "title": "EV Charging Points on Your Route | TrustRides", "h1": "EV charging points", "description": "Find EV charging points listed on TrustRides, with city, address and timings, and list your own charger for other drivers." },
+    "/careers": { "title": "Jobs and Careers: Current Openings | TrustRides", "h1": "Careers and job openings", "description": "Browse current job openings shared on TrustRides, read the role details and apply, or post an opening from your own company." },
+    "/about": { "title": "About TrustRides: Community Carpooling | TrustRides", "h1": "About TrustRides", "description": "TrustRides is a community carpool platform where riders publish their trips and passengers book seats, mainly between Saharanpur and Gurgaon." }
+  }
+}

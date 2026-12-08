@@ -1018,6 +1018,25 @@ addTrcMember(user_id: string): Observable<any> {
   });
 }
 
+// Group chat ke ride messages — list / edit / delete (asli ride nahi badalti)
+getTrcRidePosts(): Observable<any> {
+  return this.http.get(`${this.API_URL}/admin/trustridechat/rides`, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
+updateTrcRidePost(rideId: string, body: any): Observable<any> {
+  return this.http.patch(`${this.API_URL}/admin/trustridechat/rides/${rideId}`, body, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
+deleteTrcRidePost(rideId: string): Observable<any> {
+  return this.http.delete(`${this.API_URL}/admin/trustridechat/rides/${rideId}`, {
+    headers: AdminSessionHelper.getAuthHeaders()
+  });
+}
+
 clearTrcChat(scope: 'chats' | 'rides'): Observable<any> {
   return this.http.post(`${this.API_URL}/admin/trustridechat/clear`, { scope }, {
     headers: AdminSessionHelper.getAuthHeaders()

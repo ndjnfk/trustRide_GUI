@@ -23,12 +23,15 @@ const EVENT_META: Record<string, { icon: string; label: string }> = {
   published: { icon: '🚗', label: 'New ride' },
   edited: { icon: '✏️', label: 'Ride updated' },
   cancelled: { icon: '❌', label: 'Ride cancelled' },
-  ride_reply: { icon: '🔎', label: 'Open rides' },
+  ride_reply: { icon: '🤖', label: 'TrustRide Bot' },
+  bot_reply: { icon: '🤖', label: 'TrustRide Bot' },
 };
 const FILTERS: [string, string][] = [
   ['open', 'Open'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['cancelled', 'Cancelled'], ['all', 'All'],
 ];
 const SEEN_CAP = 300;
+/** Rides tab me kitne din dikhenge (aaj se gin kar). */
+const RIDE_DAYS = 7;
 
 const ymdLocal = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -116,6 +119,11 @@ export class GroupChat implements OnInit, OnDestroy {
       }
     }
     const nowIst = istNow().getTime();
+    // kisi bhi message me card deleted aaya => us ride ka har card deleted
+    const deleted = new Set(this.messages().flatMap((m) => (m.rides || []).filter((c: any) => c.deleted).map((c: any) => c.id)));
+    for (const [id, r] of map) {
+      if (deleted.has(id)) map.set(id, { ...r, card: { ...r.card, url: null, deleted: true }, status: 'cancelled' });
+    }
     for (const r of map.values()) {
       if (r.status === 'open' && new Date(r.card.departure_time).getTime() < nowIst) r.status = 'gone';
     }
@@ -123,14 +131,23 @@ export class GroupChat implements OnInit, OnDestroy {
   });
   private ridesById = computed(() => new Map(this.rides().map((r) => [r.card.id, r])));
 
+  /** Sirf aaj se agle RIDE_DAYS din ki rides; din ke andar Open wali pehle (time order waisa hi). */
+  private weekRides = computed(() => {
+    const first = istYmd(0), last = istYmd(RIDE_DAYS - 1);
+    const rank = (r: RideEntry) => (r.status === 'open' ? 0 : 1);
+    return this.rides()
+      .filter((r) => r.card.date >= first && r.card.date <= last)
+      .sort((a, b) => a.card.date.localeCompare(b.card.date) || rank(a) - rank(b));
+  });
+
   private searched = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.rides().filter((r) => !q || `${r.card.from} ${r.card.to} ${r.card.rider}`.toLowerCase().includes(q));
+    return this.weekRides().filter((r) => !q || `${r.card.from} ${r.card.to} ${r.card.rider}`.toLowerCase().includes(q));
   });
   chips = computed(() =>
     FILTERS.map(([key, label]) => ({ key, label, n: this.searched().filter((r) => this.passes(r, key)).length })),
   );
-  openCount = computed(() => this.rides().filter((r) => r.status === 'open').length);
+  openCount = computed(() => this.weekRides().filter((r) => r.status === 'open').length);
   // ── pinned rides (is device me save; har user ki apni pin list) ──
   private pinnedSig = signal<Set<string>>(new Set());
   pinnedCount = computed(() => this.pinnedSig().size);
@@ -189,10 +206,30 @@ export class GroupChat implements OnInit, OnDestroy {
   subtitle = computed(() => {
     const room = this.me().room;
     const n = room?.members;
-    const on = room?.online;
-    const online = on ? ` · ${on} online` : this.live() ? ' · live' : '';
-    return (n ? `${n} member${n === 1 ? '' : 's'}` : 'Community group') + online;
+    return (n ? `${n} member${n === 1 ? '' : 's'}` : 'Community group') + (room?.online ? '' : this.live() ? ' · live' : '');
   });
+  onlineCount = computed(() => this.me().room?.online || 0);
+
+  // header "N online" par click => online (login) users ka chhota popup
+  onlineOpen = signal(false);
+  onlineUsers = signal<{ id: string; name: string }[]>([]);
+  onlineLoading = signal(false);
+  onlineErr = signal('');
+  async toggleOnline() {
+    if (this.onlineOpen()) { this.onlineOpen.set(false); return; }
+    this.menuOpen.set(false);
+    this.onlineOpen.set(true);
+    this.onlineErr.set('');
+    this.onlineLoading.set(true);
+    try {
+      const r: any = await this.api('/trustridechat/online');
+      this.onlineUsers.set(r.users || []);
+    } catch (e: any) {
+      this.onlineErr.set(e?.message || 'Could not load');
+    } finally {
+      this.onlineLoading.set(false);
+    }
+  }
   lockText = computed(() => {
     const m = this.me();
     const t: Record<string, string> = {
@@ -355,7 +392,15 @@ export class GroupChat implements OnInit, OnDestroy {
     const cur = [...this.messages()];
     let added = 0;
     for (const m of list) {
-      if (this.ids.has(m.id)) continue;
+      if (this.ids.has(m.id)) {
+        // cache wali purani copy: ride ab delete ho chuki ho to server wali taaza copy lagao
+        // ya admin ne ride message edit kiya ho
+        const i = cur.findIndex((x) => x.id === m.id);
+        if (i >= 0 && (cur[i].text !== m.text || JSON.stringify(cur[i].rides) !== JSON.stringify(m.rides))) {
+          cur[i] = m; added++;
+        }
+        continue;
+      }
       if (m.client_id) { // optimistic copy replace
         const i = cur.findIndex((x) => x._pending && x.client_id === m.client_id);
         if (i >= 0) { this.ids.delete(cur[i].id); cur.splice(i, 1); }
@@ -369,6 +414,21 @@ export class GroupChat implements OnInit, OnDestroy {
       this.messages.set(cur);
     }
     return added;
+  }
+  /**
+   * Local cache me jo messages server ke taaze response me nahi hain (admin ne delete / ride purge kiya),
+   * unhe hatao. Sirf us window me jo server ne diya (poori list ya latest `limit`).
+   */
+  private dropStale(fresh: Msg[], limit: number) {
+    const serverIds = new Set(fresh.map((m) => m.id));
+    const oldest = fresh.length >= limit ? fresh[0]?.created_at : null; // limit se kam aaya = poori history
+    const stale = this.messages().filter(
+      (m) => !m._pending && !serverIds.has(m.id) && (oldest === null || m.created_at >= oldest)
+    );
+    if (!stale.length) return;
+    for (const m of stale) this.ids.delete(m.id);
+    const gone = new Set(stale.map((m) => m.id));
+    this.messages.update((l) => l.filter((m) => !gone.has(m.id)));
   }
   private removeMessage(id: string) {
     this.ids.delete(id);
@@ -396,6 +456,7 @@ export class GroupChat implements OnInit, OnDestroy {
     try {
       const { messages } = await this.api('/trustridechat/messages?limit=' + (initial ? 100 : 50));
       if (initial) this.hasMore.set(messages.length >= 100);
+      if (initial) this.dropStale(messages, 100);
       const n = this.addMessages(messages);
       this.writeCache();
       return n;
@@ -789,8 +850,11 @@ export class GroupChat implements OnInit, OnDestroy {
         this.messages.update((l) => l.map((m) => (m.reply?.id === id ? { ...m, reply: { ...m.reply, text: '', deleted: true } } : m)));
         if (this.reply()?.id === id) this.cancelReply();
       });
+      s.on('trc:message:updated', (m: Msg) => {
+        if (this.ids.has(m.id) && this.addMessages([m])) this.writeCache();
+      });
       s.on('trc:cleared', ({ scope }: any) => {
-        const gone = scope === 'rides' ? (m: Msg) => m.rides?.length : (m: Msg) => m.type === 'user' || m.event === 'ride_reply';
+        const gone = scope === 'rides' ? (m: Msg) => m.rides?.length : (m: Msg) => m.type === 'user' || m.event === 'ride_reply' || m.event === 'bot_reply';
         this.messages().filter(gone).forEach((m) => this.removeMessage(m.id));
         this.unreadLocal.set(0);
         this.me.update((m) => ({ ...m, unread: 0 }));

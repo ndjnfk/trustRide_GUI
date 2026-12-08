@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /track/
+Disallow: /live-tracking/
+
+Sitemap: https://trustridesre.com/sitemap.xml

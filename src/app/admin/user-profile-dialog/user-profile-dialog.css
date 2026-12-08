@@ -315,6 +315,10 @@
 .wallet-table-wrap { max-height: 170px; }
 .dialog-actions { margin-top: 14px; padding-top: 12px; }
 
+/* Wallet-only view: dialog fixed rahe, sirf transactions list scroll ho */
+.profile-dialog.wallet-only { max-height: none; overflow-y: visible; }
+.profile-dialog.wallet-only .wallet-table-wrap { max-height: 45vh; overflow-y: auto; }
+
 @media (max-width: 520px) {
   .profile-dialog { padding: 14px; max-height: 86vh; }
   .profile-grid { grid-template-columns: 1fr; }

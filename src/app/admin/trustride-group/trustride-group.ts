@@ -35,6 +35,13 @@ export class TrustRideGroup implements OnInit {
   showAdd = false;
   addQ = '';
 
+  // Group chat ke ride messages
+  ridePosts: any[] = [];
+  showRides = false;
+  ridesLoading = false;
+  rideBusy: string | null = null;
+  editing: any = null;
+
   readonly tabs: Array<{ key: Tab; label: string }> = [
     { key: 'active', label: 'In group' },
     { key: 'removed', label: 'Removed' },
@@ -67,6 +74,77 @@ export class TrustRideGroup implements OnInit {
       error: (err) => {
         this.loading = false;
         this.error = err?.error?.message || 'Failed to load group members.';
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  toggleRides(): void {
+    this.showRides = !this.showRides;
+    this.editing = null;
+    if (this.showRides) this.loadRides();
+  }
+
+  loadRides(): void {
+    this.ridesLoading = true;
+    this.cdr.markForCheck();
+    this.adminService.getTrcRidePosts().subscribe({
+      next: (res) => {
+        this.ridePosts = res.rides ?? [];
+        this.ridesLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.ridesLoading = false;
+        this.snackbar.error(err?.error?.message || 'Failed to load ride messages.');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  editRide(p: any): void {
+    const c = p.card;
+    // departure_time IST wall-clock 'Z' ke saath hai — isliye seedha slice
+    this.editing = {
+      id: c.id, from: c.from, to: c.to, rider: c.rider, seats: c.seats, price: c.price,
+      departure_time: String(c.departure_time).slice(0, 16),
+    };
+  }
+
+  saveRide(): void {
+    const { id, ...body } = this.editing;
+    this.rideBusy = id;
+    this.cdr.markForCheck();
+    this.adminService.updateTrcRidePost(id, body).subscribe({
+      next: (res) => {
+        this.rideBusy = null;
+        this.editing = null;
+        this.snackbar.success(res?.message || 'Ride message updated.');
+        this.loadRides();
+      },
+      error: (err) => {
+        this.rideBusy = null;
+        this.snackbar.error(err?.error?.message || 'Failed to update.');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  deleteRide(p: any): void {
+    const c = p.card;
+    if (!confirm(`Delete ${c.from} → ${c.to} (${c.when}, ${c.rider}) from the group chat?\n\nThe ride itself is not deleted.`)) return;
+    this.rideBusy = c.id;
+    this.cdr.markForCheck();
+    this.adminService.deleteTrcRidePost(c.id).subscribe({
+      next: (res) => {
+        this.rideBusy = null;
+        if (this.editing?.id === c.id) this.editing = null;
+        this.snackbar.success(res?.message || 'Deleted.');
+        this.loadRides();
+      },
+      error: (err) => {
+        this.rideBusy = null;
+        this.snackbar.error(err?.error?.message || 'Failed to delete.');
         this.cdr.markForCheck();
       },
     });
@@ -124,6 +202,7 @@ export class TrustRideGroup implements OnInit {
       next: (res) => {
         this.clearing = null;
         this.snackbar.success(`${res?.message || 'Cleared.'} (${res?.cleared ?? 0} messages)`);
+        if (this.showRides) this.loadRides();
         this.cdr.markForCheck();
       },
       error: (err) => {

@@ -47,6 +47,18 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .gc-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; text-align: left; }
 .gc-menu button:hover, .gc-menu button:active { background: var(--gc-surface-2); }
 .gc-menu button.danger { color: var(--gc-red); }
+.gc-top p .gc-online-link { display: inline; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.gc-online-pop {
+  position: absolute; left: 14px; top: calc(100% - 4px); width: 210px; max-height: 240px; overflow-y: auto; padding: 6px; z-index: 20;
+  background: var(--gc-surface); color: var(--gc-text); border-radius: 14px; box-shadow: 0 12px 40px rgba(15, 23, 42, .25);
+  -webkit-overflow-scrolling: touch;
+}
+.gc-online-pop__head { padding: 6px 8px 4px; font-size: 12px; font-weight: 800; color: var(--gc-muted, #64748b); }
+.gc-online-pop__row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 14px; font-weight: 600; }
+.gc-online-pop__row::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: none; }
+.gc-online-pop__av { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+.gc-online-pop__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-online-pop__empty { padding: 10px 8px; font-size: 13px; color: var(--gc-muted, #64748b); }
 .gc-net { background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; text-align: center; padding: 6px; }
 
 /* feed */

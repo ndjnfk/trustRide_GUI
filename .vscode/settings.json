@@ -12,7 +12,7 @@
         "local": {
           "projectPath": ".",
           // 'web' config = static build (no SSR) + PWA service worker — angular.json me defined
-          "buildCmd": "node -e \"const s=require('fs').readFileSync('environment.ts','utf8');if(/^\\s*apiUrl:\\s*'http:\\/\\/localhost/m.test(s)){console.error('environment.ts apiUrl is localhost - set production URL before deploying');process.exit(1)}\" && npx ng build --configuration web",
+          "buildCmd": "node -e \"const s=require('fs').readFileSync('environment.ts','utf8');if(/^\\s*apiUrl:\\s*'http:\\/\\/localhost/m.test(s)){console.error('environment.ts apiUrl is localhost - set production URL before deploying');process.exit(1)}\" && npx ng build --configuration web && node scripts/seo-pages.mjs",
           "outputDir": "dist/realtime-app/browser"
         },
         "remote": {

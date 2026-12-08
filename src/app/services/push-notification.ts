@@ -48,6 +48,9 @@ export class PushNotificationService {
   private foregroundBound = false;
   private swRegistration: ServiceWorkerRegistration | null = null;
 
+  /** Aakhri token failure ki wajah (toggle ke error snackbar me dikhane ke liye) */
+  lastError = '';
+
   private get isBrowser(): boolean {
     return isPlatformBrowser(this.platformId) && typeof window !== 'undefined';
   }
@@ -249,6 +252,7 @@ export class PushNotificationService {
       return token || null;
     } catch (e) {
       console.warn('[push] token failed:', (e as any)?.message ?? e);
+      this.lastError = String((e as any)?.code || (e as any)?.message || e).slice(0, 140);
       return null;
     }
   }

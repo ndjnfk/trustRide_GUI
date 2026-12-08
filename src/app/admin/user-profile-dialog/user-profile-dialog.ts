@@ -110,8 +110,8 @@ export class UserProfileDialog implements OnInit, AfterViewInit {
 
   txLabel(tx: WalletTx): string {
     switch (tx.type) {
-      case 'admin_credit': return 'Added by admin';
-      case 'admin_debit': return 'Deducted by admin';
+      case 'admin_credit': return 'Added by Jas Anand';
+      case 'admin_debit': return 'Deducted by Jas Anand';
       case 'ride_fee': return 'Ride completed';
       case 'ride_refund': return 'Refund';
     }
