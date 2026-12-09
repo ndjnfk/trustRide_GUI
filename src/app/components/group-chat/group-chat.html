@@ -61,8 +61,11 @@
                   @if (row.m.event === 'ride_reply' || !row.m.rides?.length) {
                     <p class="gc-bot__text"><ng-container *ngTemplateOutlet="textTpl; context: { $implicit: row.m }"></ng-container></p>
                   }
+                  <!-- Completed ride ka card chat me bhi nahi dikhta -->
                   @for (c of row.m.rides || []; track c.id) {
-                    <ng-container *ngTemplateOutlet="rideTpl; context: { $implicit: entryFor(c, row.m) }"></ng-container>
+                    @if (entryFor(c, row.m).status !== 'completed') {
+                      <ng-container *ngTemplateOutlet="rideTpl; context: { $implicit: entryFor(c, row.m) }"></ng-container>
+                    }
                   }
                 </section>
               </div>
@@ -274,6 +277,7 @@
       <span class="gc-avatar" [style.background]="'hsl(' + hue(e.card.rider) + ' 62% 48%)'">{{ initial(e.card.rider) }}</span>
       <span class="gc-ride__rider">{{ e.card.rider }}</span>
       @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">{{ e.card.deleted ? 'Deleted' : 'Cancelled' }}</span> }
+      @else if (e.status === 'completed') { <span class="gc-pill gc-pill--completed">Completed</span> }
       @else if (e.status === 'gone') { <span class="gc-pill gc-pill--gone">Departed</span> }
       @else { <span class="gc-pill gc-pill--open">Open</span> }
     </div>

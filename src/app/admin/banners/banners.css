@@ -432,3 +432,50 @@
   font-weight: 500;
   color: #94a3b8;
 }
+
+/* ── Footer ad preview — site ke sticky footer strip jaisa ── */
+.bn-fad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  position: relative;
+}
+.bn-fad-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.bn-fad-text { flex: 1; min-width: 0; }
+.bn-fad-title { font-weight: 700; color: #0f172a; font-size: 0.95rem; }
+.bn-fad-sub {
+  color: #64748b;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bn-fad-cta {
+  background: #0d6efd;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.bn-fad-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 0.6rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.bn-tag--place { background: #eef2ff; color: #3730a3; }

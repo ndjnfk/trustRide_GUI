@@ -151,6 +151,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .gc-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; }
 .gc-pill--open { color: var(--gc-green); background: rgba(22, 163, 74, .14); }
 .gc-pill--cancelled { color: var(--gc-red); background: rgba(220, 38, 38, .12); }
+.gc-pill--completed { color: #15803d; background: rgba(22, 163, 74, .12); }
 .gc-pill--gone { color: var(--gc-muted); background: var(--gc-surface-2); }
 .gc-btn-sm { padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--gc-brand), var(--gc-brand-2)); text-decoration: none; display: inline-block; }
 .gc-ride__actions { display: flex; gap: 8px; }

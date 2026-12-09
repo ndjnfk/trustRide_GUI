@@ -1,7 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { AuthHelper } from '../../helpers/auth-helper';
+import { environment } from '../../../../environment';
+
+/** Admin panel ka banner jiska placement 'footer' hai. */
+interface FooterAd {
+  _id: string;
+  title: string;
+  subtitle?: string;
+  button_label?: string;
+  button_link?: string;
+  image_url?: string | null;
+}
 
 @Component({
   selector: 'app-footer',
@@ -9,9 +21,9 @@ import { AuthHelper } from '../../helpers/auth-helper';
   templateUrl: './footer.html',
   styleUrl: './footer.css',
 })
-export class Footer {
+export class Footer implements OnInit {
 
-  constructor(private router:Router){}
+  constructor(private router:Router, private http: HttpClient, private cdr: ChangeDetectorRef){}
   currentYear = new Date().getFullYear();
 
   get isLoggedIn(): boolean {
@@ -68,6 +80,43 @@ export class Footer {
     { key: 'chat',        label: 'Group Chat',  route: '/group-chat' },
     { key: 'profile',     label: 'Profile',     route: '/about-you' },
   ];
+
+  // Footer ad — admin panel ke banners se aata hai. Har banner sirf yahin
+  // (footer me) dikhta hai, home page par nahi.
+  // Koi active footer ad na ho to kuch nahi dikhta. Har baar site khulne par
+  // open dikhta hai (neeche se slide-up), user arrow se hide/show kar sakta hai.
+  ad: FooterAd | null = null;
+  readonly imageBase = environment.apiUrl;
+  adCollapsed = false;
+
+  ngOnInit(): void {
+    this.http.get<{ banners: FooterAd[] }>(`${environment.apiUrl}/banners?placement=all`).subscribe({
+      next: (res) => {
+        // Ek waqt me ek hi sticky ad — sabse naya active wala.
+        this.ad = res?.banners?.[0] ?? null;
+        this.cdr.detectChanges();
+      },
+      // Ad side element hai — fail ho to chup-chaap kuch mat dikhao.
+      error: () => { this.ad = null; },
+    });
+  }
+
+  get adIsExternal(): boolean {
+    return /^https?:\/\//i.test((this.ad?.button_link || '').trim());
+  }
+
+  /** Andar ka route Angular router se — bahar ka link <a target=_blank> khud khol deta hai. */
+  onAdClick(event: Event): void {
+    const link = (this.ad?.button_link || '').trim();
+    if (!link) { event.preventDefault(); return; }
+    if (this.adIsExternal) return;
+    event.preventDefault();
+    this.router.navigateByUrl(link.startsWith('/') ? link : `/${link}`);
+  }
+
+  toggleAd(): void {
+    this.adCollapsed = !this.adCollapsed;
+  }
 
   onNavClick(item: any): void {
   if (item.external) {

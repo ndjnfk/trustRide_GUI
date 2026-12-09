@@ -52,7 +52,7 @@ export class HomeBanner implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.http.get<{ banners: Banner[] }>(`${environment.apiUrl}/banners`).subscribe({
+    this.http.get<{ banners: Banner[] }>(`${environment.apiUrl}/banners?placement=home`).subscribe({
       next: (res) => {
         this.banners = res?.banners || [];
         this.cdr.detectChanges();

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './admin/admin-access';
+import { authGuard } from './helpers/auth-guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -70,6 +71,7 @@ export const routes: Routes = [
   // TrustRide Group Chat — community group + live open rides (trustridechat PWA ka same feature)
   {
     path: 'group-chat',
+    canActivate: [authGuard],
     loadComponent: () => import('../app/components/group-chat/group-chat').then((m) => m.GroupChat),
   },
   {
@@ -450,6 +452,7 @@ export const routes: Routes = [
   { path: 'about', loadComponent: () => import('../app/components/about/about').then((m) => m.About) },
   {
     path: 'search-rides',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('../app/components/search-rides/search-rides').then((m) => m.SearchRides),
   },
@@ -460,9 +463,10 @@ export const routes: Routes = [
       import('../app/components/trustride-rides/trustride-rides').then((m) => m.TrustrideRidesPage),
   },
   // Home page ke route cards — wahi list page, par route URL se lock rehta hai.
-  // :route = 'saharanpur-gurgaon' | 'gurgaon-saharanpur' (public, no login).
+  // :route = 'saharanpur-gurgaon' | 'gurgaon-saharanpur' (login zaroori).
   {
     path: 'rides/:route',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('../app/components/trustride-rides/trustride-rides').then((m) => m.TrustrideRidesPage),
   },

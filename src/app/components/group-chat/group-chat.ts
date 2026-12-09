@@ -17,7 +17,18 @@ import { SKIP_LOADER_HEADER } from '../../interceptors/loader-interceptor';
 const CHATS_ENABLED = true;
 
 type Msg = any;
-type RideEntry = { card: any; status: 'open' | 'cancelled' | 'gone'; msgId: string };
+type RideEntry = { card: any; status: 'open' | 'cancelled' | 'completed' | 'gone'; msgId: string };
+
+/**
+ * Card ka status. Backend card me ride ka asli status bhejta hai (admin ya rider
+ * ne Completed / Cancelled kiya to syncRideCards saare purane cards update karta hai).
+ * Purane cards me `status` nahi hota — unke liye message ka event hi kaafi hai.
+ */
+function cardStatus(card: any, event?: string): RideEntry['status'] {
+  if (event === 'cancelled' || card?.status === 'cancelled') return 'cancelled';
+  if (card?.status === 'completed') return 'completed';
+  return 'open';
+}
 
 const EVENT_META: Record<string, { icon: string; label: string }> = {
   published: { icon: '🚗', label: 'New ride' },
@@ -115,7 +126,7 @@ export class GroupChat implements OnInit, OnDestroy {
     for (const m of this.messages()) {
       if (!m.rides?.length) continue;
       for (const card of m.rides) {
-        map.set(card.id, { card, status: m.event === 'cancelled' ? 'cancelled' : 'open', msgId: m.id });
+        map.set(card.id, { card, status: cardStatus(card, m.event), msgId: m.id });
       }
     }
     const nowIst = istNow().getTime();
@@ -123,6 +134,11 @@ export class GroupChat implements OnInit, OnDestroy {
     const deleted = new Set(this.messages().flatMap((m) => (m.rides || []).filter((c: any) => c.deleted).map((c: any) => c.id)));
     for (const [id, r] of map) {
       if (deleted.has(id)) map.set(id, { ...r, card: { ...r.card, url: null, deleted: true }, status: 'cancelled' });
+    }
+    // Completed ride chat se poori tarah hata do — list, counts (Open / All) sab se.
+    // Admin ya rider ne complete kiya to socket se card update aata hai aur ye turant gayab ho jaata hai.
+    for (const [id, r] of map) {
+      if (r.status === 'completed') map.delete(id);
     }
     for (const r of map.values()) {
       if (r.status === 'open' && new Date(r.card.departure_time).getTime() < nowIst) r.status = 'gone';
@@ -338,7 +354,7 @@ export class GroupChat implements OnInit, OnDestroy {
   isOwn(m: Msg) { const uid = this.me().user_id; return !!uid && m.sender_id === uid; }
   replyName(r: any) { return r.sender_id && r.sender_id === this.me().user_id ? 'You' : r.sender_name; }
   entryFor(card: any, m: Msg): RideEntry {
-    return this.ridesById().get(card.id) || { card, status: m.event === 'cancelled' ? 'cancelled' : 'open', msgId: m.id };
+    return this.ridesById().get(card.id) || { card, status: cardStatus(card, m.event), msgId: m.id };
   }
   editedDetail(m: Msg) { return String(m.text || '').split('\n').slice(1).join(' '); }
 

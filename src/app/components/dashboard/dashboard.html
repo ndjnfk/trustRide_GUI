@@ -30,7 +30,7 @@
     <div class="picker-grid">
 
       <!-- Route cards — har card us route ki date-wise ride list kholta hai
-           (/rides/:route). Bina login khulta hai; login sirf seat book karte waqt. -->
+           (/rides/:route). Login zaroori hai — bina login ke authGuard /login par bhejta hai. -->
       <div class="picker-tile" (click)="goToRouteRides('saharanpur-gurgaon')">
         <div class="pt-icon pt-icon-blue"><i class="ti ti-steering-wheel"></i></div>
         <div class="pt-body">
@@ -77,10 +77,9 @@
   </div>
 </section>
 
-<!-- ══ ADMIN BANNER ══ -->
-<!-- Content admin panel se aata hai; koi active banner na ho to kuch render
-     nahi hota, isliye home page ka layout waise ka waisa rehta hai. -->
-<app-home-banner></app-home-banner>
+<!-- Admin banner ab home page par nahi dikhta — sirf footer ke sticky ad me
+     (components/footer). Wapas home par chahiye to <app-home-banner> lagao
+     aur dashboard.ts ke imports me HomeBanner. -->
 <!-- ══ TRUST BAR ══ -->
 
 <section class="trust_sec container-fluid">

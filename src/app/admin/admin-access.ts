@@ -12,7 +12,7 @@ export const ADMIN_TABS: { key: string; label: string; route: string }[] = [
   { key: 'ride_clicks', label: 'Ride Clicks', route: '/admin/ride-clicks' },
   { key: 'transactions', label: 'Transactions', route: '/admin/transactions' },
   { key: 'payment_qr', label: 'Payment QR', route: '/admin/payment-qr' },
-  { key: 'banners', label: 'Home Banners', route: '/admin/banners' },
+  { key: 'banners', label: 'Banners & Ads', route: '/admin/banners' },
   { key: 'jobs', label: 'Job Openings', route: '/admin/jobs' },
   { key: 'locations', label: 'Locations', route: '/admin/locations' },
   { key: 'ev_points', label: 'EV Charging Points', route: '/admin/ev-points' },

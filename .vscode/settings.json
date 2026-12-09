@@ -12,7 +12,7 @@
         "local": {
           "projectPath": ".",
           // 'web' config = static build (no SSR) + PWA service worker — angular.json me defined
-          "buildCmd": "node -e \"const s=require('fs').readFileSync('environment.ts','utf8');if(/^\\s*apiUrl:\\s*'http:\\/\\/localhost/m.test(s)){console.error('environment.ts apiUrl is localhost - set production URL before deploying');process.exit(1)}\" && npx ng build --configuration web && node scripts/seo-pages.mjs",
+          "buildCmd": "node -e \"const s=require('fs').readFileSync('environment.ts','utf8');if(/^\\s*apiUrl:\\s*'http:\\/\\/localhost/m.test(s)){console.error('environment.ts apiUrl is localhost - set production URL before deploying');process.exit(1)}\" && npx ng build --configuration web",
           "outputDir": "dist/realtime-app/browser"
         },
         "remote": {
@@ -21,7 +21,7 @@
           "backupTo": "~/backup/TrustRideSRE/html",
           // static site — purane hashed bundles hata do
           "deleteOriginalFiles": false,
-          "postCmd": "cd /var/www/TrustRideSRE/html && ls -la index.html ngsw.json firebase-messaging-sw.js"
+          "postCmd": "cd /var/www/TrustRideSRE/html && ls -la index.html ngsw.json"
         },
         "ssh": {
           "host": "200.141.12.102",

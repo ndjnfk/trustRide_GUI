@@ -15,7 +15,14 @@ interface BannerTheme {
   text: string;
 }
 
+interface BannerPlacement {
+  key: string;
+  label: string;
+}
+
 interface BannerForm {
+  /** 'home' = home page banner, 'footer' = har page ka sticky footer ad */
+  placement: string;
   title: string;
   subtitle: string;
   button_label: string;
@@ -53,6 +60,10 @@ type Device = 'desktop' | 'mobile';
 export class AdminBanners implements OnInit {
   banners: any[] = [];
   themes: BannerTheme[] = [];
+  placements: BannerPlacement[] = [
+    { key: 'home', label: 'Home page banner' },
+    { key: 'footer', label: 'Footer ad (sticky, every page)' },
+  ];
   /** Slider ki min/max backend se aati hain — dono jagah alag hone se bachne ke liye. */
   imageLimits: any = {
     scale: { min: 50, max: 180, default: 100 },
@@ -105,6 +116,7 @@ export class AdminBanners implements OnInit {
 
   emptyForm(): BannerForm {
     return {
+      placement: 'home',
       title: '',
       subtitle: '',
       button_label: '',
@@ -131,6 +143,7 @@ export class AdminBanners implements OnInit {
       next: (res: any) => {
         this.banners = res?.banners || [];
         this.themes = res?.themes || [];
+        if (res?.placements?.length) this.placements = res.placements;
         if (res?.image_limits) this.imageLimits = res.image_limits;
         if (res?.image_limits_mobile) this.imageLimitsMobile = res.image_limits_mobile;
         this.loading = false;
@@ -159,6 +172,7 @@ export class AdminBanners implements OnInit {
   openEdit(banner: any): void {
     this.editingId = banner._id;
     this.form = {
+      placement: banner.placement ?? 'home',
       title: banner.title ?? '',
       subtitle: banner.subtitle ?? '',
       button_label: banner.button_label ?? '',
@@ -218,6 +232,16 @@ export class AdminBanners implements OnInit {
     if (this.newImagePreview) return this.newImagePreview;
     if (this.existingImage) return this.imageBase + this.existingImage;
     return null;
+  }
+
+  /** Footer ad me theme / image placement / glow ka koi matlab nahi — form me chhupa dete hain. */
+  get isFooter(): boolean {
+    return this.form.placement === 'footer';
+  }
+
+  placementOf(banner: any): string {
+    const key = banner.placement ?? 'home';
+    return this.placements.find((p) => p.key === key)?.label ?? key;
   }
 
   activeTheme(): BannerTheme | null {
@@ -325,6 +349,7 @@ export class AdminBanners implements OnInit {
     }
 
     const fd = new FormData();
+    fd.append('placement', this.form.placement);
     fd.append('title', this.form.title.trim());
     fd.append('subtitle', this.form.subtitle.trim());
     fd.append('button_label', label);

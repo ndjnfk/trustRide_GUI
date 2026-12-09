@@ -205,8 +205,46 @@ Professionals, By the Professionals</p>
     </div>
   </div>
 
+  <!-- Sticky footer ad — admin panel se (Banners, placement "Footer ad").
+       Active footer ad na ho to kuch render nahi hota. Arrow se user hide/show kar sakta hai. -->
+  <div class="footer-ad" *ngIf="ad" [class.footer-ad--collapsed]="adCollapsed">
+    <button type="button"
+            class="footer-ad__toggle"
+            (click)="toggleAd()"
+            [attr.aria-expanded]="!adCollapsed"
+            [attr.aria-label]="adCollapsed ? 'Show ad' : 'Hide ad'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+
+    <a class="footer-ad__banner"
+       [attr.href]="ad.button_link || null"
+       [attr.target]="adIsExternal ? '_blank' : null"
+       [attr.rel]="adIsExternal ? 'noopener sponsored' : null"
+       (click)="onAdClick($event)"
+       [attr.tabindex]="adCollapsed ? -1 : 0"
+       [attr.aria-label]="ad.title">
+      <img *ngIf="ad.image_url" class="footer-ad__img" [src]="imageBase + ad.image_url"
+           [alt]="ad.title" loading="lazy" />
+      <div class="footer-ad__text">
+        <span class="footer-ad__title">{{ ad.title }}</span>
+        <span class="footer-ad__sub" *ngIf="ad.subtitle">{{ ad.subtitle }}</span>
+      </div>
+      <span class="footer-ad__cta" *ngIf="ad.button_label">
+        {{ ad.button_label }}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </span>
+      <span class="footer-ad__badge">Ad</span>
+    </a>
+  </div>
+
   <!-- Mobile / Tablet Bottom Navigation -->
-   
+
   <nav class="footer__mobile-nav d-lg-none" aria-label="Mobile navigation">
   <ng-container *ngFor="let item of mobileNavItems">
 

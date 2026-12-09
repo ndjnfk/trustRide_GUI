@@ -433,6 +433,192 @@ background: rgba(59, 130, 246, 0.12);
   display: none;
 }
 
+/* ── Sticky footer ad ─────────────────────────────────── */
+.footer-ad {
+  --ad-bottom: 0px;
+  --ad-height: 110px;
+  position: fixed;
+  left: 50%;
+  bottom: var(--ad-bottom);
+  width: min(1100px, 100%);
+  height: var(--ad-height);
+  transform: translateX(-50%);
+  z-index: 1029;
+  transition: transform 0.3s ease;
+  /* site khulte hi neeche se upar slide hokar aata hai */
+  animation: footer-ad-slide-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s backwards;
+}
+
+@keyframes footer-ad-slide-up {
+  from {
+    transform: translate(-50%, calc(var(--ad-height) + 40px));
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-ad {
+    animation: none;
+  }
+}
+
+.footer-ad--collapsed {
+  transform: translate(-50%, var(--ad-height));
+}
+
+.footer-ad__toggle {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #d1d5db;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: #ffffff;
+  color: #374151;
+  cursor: pointer;
+  box-shadow: 0 -3px 8px rgba(15, 23, 42, 0.12);
+}
+
+.footer-ad__toggle svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.footer-ad--collapsed .footer-ad__toggle svg {
+  transform: rotate(180deg);
+}
+
+.footer-ad__banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+  padding-right: 24px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #ffffff;
+  background: linear-gradient(90deg, #071226 0%, #0b2347 60%, #0a1a36 100%);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.25);
+}
+
+.footer-ad__img {
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.footer-ad__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.footer-ad__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  background: linear-gradient(90deg, #ffffff, #f3d27a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer-ad__sub {
+  font-size: 0.85rem;
+  color: #a5c4e8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-ad__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #22d3ee;
+  color: #062033;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.footer-ad__cta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.footer-ad__banner:hover .footer-ad__cta {
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.8);
+}
+
+.footer-ad__badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.65rem;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+}
+
+/* Tablet / mobile: ad sits just above the bottom nav */
+@media (max-width: 991.98px) {
+  .footer-ad {
+    --ad-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    --ad-height: 80px;
+  }
+  .footer-ad__banner {
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .footer-ad__title {
+    font-size: 1.05rem;
+  }
+  .footer-ad__sub {
+    font-size: 0.72rem;
+  }
+  .footer-ad__cta {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .footer-ad {
+    --ad-height: 68px;
+  }
+  .footer-ad__sub {
+    display: none;
+  }
+  .footer-ad__title {
+    font-size: 0.9rem;
+  }
+  .footer-ad__cta {
+    padding: 7px 10px;
+    font-size: 0.72rem;
+  }
+}
+
 @media (max-width: 991.98px) {
   :host {
     min-height: 68px;
