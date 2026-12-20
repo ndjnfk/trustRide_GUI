@@ -17,18 +17,7 @@ import { SKIP_LOADER_HEADER } from '../../interceptors/loader-interceptor';
 const CHATS_ENABLED = true;
 
 type Msg = any;
-type RideEntry = { card: any; status: 'open' | 'cancelled' | 'completed' | 'gone'; msgId: string };
-
-/**
- * Card ka status. Backend card me ride ka asli status bhejta hai (admin ya rider
- * ne Completed / Cancelled kiya to syncRideCards saare purane cards update karta hai).
- * Purane cards me `status` nahi hota — unke liye message ka event hi kaafi hai.
- */
-function cardStatus(card: any, event?: string): RideEntry['status'] {
-  if (event === 'cancelled' || card?.status === 'cancelled') return 'cancelled';
-  if (card?.status === 'completed') return 'completed';
-  return 'open';
-}
+type RideEntry = { card: any; status: 'open' | 'cancelled' | 'gone' | 'completed'; msgId: string };
 
 const EVENT_META: Record<string, { icon: string; label: string }> = {
   published: { icon: '🚗', label: 'New ride' },
@@ -38,11 +27,11 @@ const EVENT_META: Record<string, { icon: string; label: string }> = {
   bot_reply: { icon: '🤖', label: 'TrustRide Bot' },
 };
 const FILTERS: [string, string][] = [
-  ['open', 'Open'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['cancelled', 'Cancelled'], ['all', 'All'],
+  ['open', 'Open'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All'],
 ];
 const SEEN_CAP = 300;
-/** Rides tab me kitne din dikhenge (aaj se gin kar). */
-const RIDE_DAYS = 7;
+/** Rides tab me kitne din peeche tak dikhaenge (aaj se pehle ki gone/cancelled rides). */
+const PAST_RIDE_DAYS = 1;
 
 const ymdLocal = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -126,19 +115,17 @@ export class GroupChat implements OnInit, OnDestroy {
     for (const m of this.messages()) {
       if (!m.rides?.length) continue;
       for (const card of m.rides) {
-        map.set(card.id, { card, status: cardStatus(card, m.event), msgId: m.id });
+        // card.cancelled explicitly false => admin ne reactivate kiya (message event 'cancelled' hone ke bawajood)
+        const isCancelled = card.cancelled === true || (m.event === 'cancelled' && card.cancelled !== false);
+        const entryStatus = isCancelled ? 'cancelled' : card.completed ? 'completed' : 'open';
+        map.set(card.id, { card, status: entryStatus, msgId: m.id });
       }
     }
     const nowIst = istNow().getTime();
-    // kisi bhi message me card deleted aaya => us ride ka har card deleted
+    // kisi bhi message me card deleted aaya => us ride ko tab se hatao (admin ne DB se delete kiya)
     const deleted = new Set(this.messages().flatMap((m) => (m.rides || []).filter((c: any) => c.deleted).map((c: any) => c.id)));
-    for (const [id, r] of map) {
-      if (deleted.has(id)) map.set(id, { ...r, card: { ...r.card, url: null, deleted: true }, status: 'cancelled' });
-    }
-    // Completed ride chat se poori tarah hata do — list, counts (Open / All) sab se.
-    // Admin ya rider ne complete kiya to socket se card update aata hai aur ye turant gayab ho jaata hai.
-    for (const [id, r] of map) {
-      if (r.status === 'completed') map.delete(id);
+    for (const id of deleted) {
+      map.delete(id);
     }
     for (const r of map.values()) {
       if (r.status === 'open' && new Date(r.card.departure_time).getTime() < nowIst) r.status = 'gone';
@@ -147,12 +134,12 @@ export class GroupChat implements OnInit, OnDestroy {
   });
   private ridesById = computed(() => new Map(this.rides().map((r) => [r.card.id, r])));
 
-  /** Sirf aaj se agle RIDE_DAYS din ki rides; din ke andar Open wali pehle (time order waisa hi). */
+  /** Aaj se ek din peeche tak ki rides (saari upcoming + haal ki gone/cancelled); Open pehle. */
   private weekRides = computed(() => {
-    const first = istYmd(0), last = istYmd(RIDE_DAYS - 1);
+    const from = istYmd(-PAST_RIDE_DAYS);
     const rank = (r: RideEntry) => (r.status === 'open' ? 0 : 1);
     return this.rides()
-      .filter((r) => r.card.date >= first && r.card.date <= last)
+      .filter((r) => r.card.date >= from)
       .sort((a, b) => a.card.date.localeCompare(b.card.date) || rank(a) - rank(b));
   });
 
@@ -338,8 +325,9 @@ export class GroupChat implements OnInit, OnDestroy {
   private passes(r: RideEntry, f: string) {
     const d = r.card.date;
     if (f === 'open') return r.status === 'open';
-    if (f === 'today') return d === istYmd(0) && r.status !== 'cancelled';
-    if (f === 'tomorrow') return d === istYmd(1) && r.status !== 'cancelled';
+    if (f === 'today') return d === istYmd(0) && r.status !== 'cancelled' && r.status !== 'completed';
+    if (f === 'tomorrow') return d === istYmd(1) && r.status !== 'cancelled' && r.status !== 'completed';
+    if (f === 'completed') return r.status === 'completed';
     if (f === 'cancelled') return r.status === 'cancelled';
     return true;
   }

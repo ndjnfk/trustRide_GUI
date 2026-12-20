@@ -153,6 +153,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .gc-pill--cancelled { color: var(--gc-red); background: rgba(220, 38, 38, .12); }
 .gc-pill--completed { color: #15803d; background: rgba(22, 163, 74, .12); }
 .gc-pill--gone { color: var(--gc-muted); background: var(--gc-surface-2); }
+.gc-pill--completed { color: #0369a1; background: rgba(3, 105, 161, .12); }
 .gc-btn-sm { padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--gc-brand), var(--gc-brand-2)); text-decoration: none; display: inline-block; }
 .gc-ride__actions { display: flex; gap: 8px; }
 

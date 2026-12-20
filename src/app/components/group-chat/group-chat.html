@@ -276,12 +276,12 @@
     <div class="gc-ride__foot">
       <span class="gc-avatar" [style.background]="'hsl(' + hue(e.card.rider) + ' 62% 48%)'">{{ initial(e.card.rider) }}</span>
       <span class="gc-ride__rider">{{ e.card.rider }}</span>
-      @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">{{ e.card.deleted ? 'Deleted' : 'Cancelled' }}</span> }
+      @if (e.status === 'cancelled') { <span class="gc-pill gc-pill--cancelled">Cancelled</span> }
       @else if (e.status === 'completed') { <span class="gc-pill gc-pill--completed">Completed</span> }
       @else if (e.status === 'gone') { <span class="gc-pill gc-pill--gone">Departed</span> }
       @else { <span class="gc-pill gc-pill--open">Open</span> }
     </div>
-    @if (e.card.url) {
+    @if (e.card.url && e.status !== 'completed') {
       <div class="gc-ride__actions"><a class="gc-btn-sm" [href]="e.card.url" target="_blank" rel="noopener">View ride</a></div>
     }
   </article>
