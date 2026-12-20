@@ -342,7 +342,10 @@ export class GroupChat implements OnInit, OnDestroy {
   isOwn(m: Msg) { const uid = this.me().user_id; return !!uid && m.sender_id === uid; }
   replyName(r: any) { return r.sender_id && r.sender_id === this.me().user_id ? 'You' : r.sender_name; }
   entryFor(card: any, m: Msg): RideEntry {
-    return this.ridesById().get(card.id) || { card, status: cardStatus(card, m.event), msgId: m.id };
+    if (this.ridesById().get(card.id)) return this.ridesById().get(card.id)!;
+    const isCancelled = card.cancelled === true || (m.event === 'cancelled' && card.cancelled !== false);
+    const status = isCancelled ? 'cancelled' : card.completed ? 'completed' : 'open';
+    return { card, status, msgId: m.id };
   }
   editedDetail(m: Msg) { return String(m.text || '').split('\n').slice(1).join(' '); }
 

@@ -186,9 +186,12 @@
           </label>
           <div class="gc-chips" role="tablist">
             @for (c of chips(); track c.key) {
-              <button type="button" class="gc-chip" [class.is-active]="filter() === c.key" (click)="filter.set(c.key)" role="tab">
-                {{ c.label }}<b>{{ c.n }}</b>
-              </button>
+              <!-- Completed / Cancelled / All chips hidden — filter logic intact -->
+              @if (c.key !== 'completed' && c.key !== 'cancelled' && c.key !== 'all') {
+                <button type="button" class="gc-chip" [class.is-active]="filter() === c.key" (click)="filter.set(c.key)" role="tab">
+                  {{ c.label }}<b>{{ c.n }}</b>
+                </button>
+              }
             }
           </div>
         </div>

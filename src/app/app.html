@@ -16,7 +16,7 @@
      Marketplace par cart FAB usi jagah baithta hai (dono overlap karte the),
      aur assistant sirf rides ke liye hai — products ke baare me kuch nahi jaanta. -->
 <!-- Assistant widget hata diya — uski jagah Group Chat ka floating icon (component: components/chatbot-widget abhi bhi maujood hai) -->
-<a class="gc-fab" routerLink="/group-chat" *ngIf="!isAdminRoute && !isMarketplaceRoute && !isChatThreadRoute && !isGroupChatRoute"
+<a class="gc-fab" routerLink="/group-chat" *ngIf="isLoggedIn() && !isAdminRoute && !isMarketplaceRoute && !isChatThreadRoute && !isGroupChatRoute"
    aria-label="Open group chat" title="Group Chat">
   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />

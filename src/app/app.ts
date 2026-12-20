@@ -20,6 +20,7 @@ import { Charts } from './components/charts/charts';
 import { Seo } from './seo/seo';
 import { GroupChatUnread } from './services/group-chat-unread';
 import { CartFab } from './marketplace-components/cart-fab/cart-fab';
+import { AuthHelper } from './helpers/auth-helper';
 
 
 @Component({
@@ -112,6 +113,10 @@ export class App {
       /* optional feature */
     }
   }
+
+isLoggedIn(): boolean {
+  return AuthHelper.isLoggedIn();
+}
 
 ngOnInit() {
     this.router.events

@@ -18,62 +18,15 @@ export class Dashboard {
     private rideService: Ride
   ) { }
 
+  isLoggedIn(): boolean {
+    return AuthHelper.isLoggedIn();
+  }
 
   ngOnInit(): void {
-
-    this.loadStyle(
-      'google-fonts-preconnect',
-      'https://fonts.googleapis.com',
-      'preconnect'
-    )
-
-    this.loadStyle(
-      'google-fonts-gstatic',
-      'https://fonts.gstatic.com',
-      'preconnect',
-      true
-    )
-
-    this.loadStyle(
-      'jakarta-font',
-      'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap',
-      'stylesheet'
-    )
-
-    this.loadStyle(
-      'tabler-icons',
-      'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css',
-      'stylesheet'
-    )
-
+    // Fonts (Sora, Tabler Icons) already loaded in index.html — no dynamic load needed
     this.checkPendingReviews();
   }
 
-  loadStyle(
-    id: string,
-    href: string,
-    rel: string,
-    crossOrigin: boolean = false
-  ): void {
-
-    if (typeof document === 'undefined') return;
-
-    if (document.getElementById(id)) {
-      return
-    }
-
-    const link = document.createElement('link')
-
-    link.id = id
-    link.rel = rel
-    link.href = href
-
-    if (crossOrigin) {
-      link.crossOrigin = 'anonymous'
-    }
-
-    document.head.appendChild(link)
-  }
   goToCreateRide(): void {
     this.router.navigate(['create-ride']);
   }
@@ -91,17 +44,6 @@ export class Dashboard {
 
   goToBlablaRides(): void {
     this.router.navigate(['/blabla-rides']);
-  }
-
-  // Popular-route tile click → create-ride par jaao with route preselected
-  // (from, to, via aur price create-ride mein routeId se set ho jayenge)
-  goToRoute(routeId: string): void {
-    this.router.navigate(['create-ride'], { queryParams: { route: routeId } });
-  }
-
-  // Jin routes ka koi preset (via/price) nahi hai — sirf from/to prefill karo
-  goToRoutePair(from: string, to: string): void {
-    this.router.navigate(['create-ride'], { queryParams: { from, to } });
   }
 
   checkPendingReviews() {

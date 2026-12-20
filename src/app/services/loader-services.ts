@@ -17,7 +17,7 @@ export class LoaderServices {
 
   /** Loader ek baar dikhne ke baad kam se kam itni der visible rahega (ms).
    *  Isse fast navigations / fast API responses pe loader flash hokar gayab nahi hota. */
-  private readonly MIN_VISIBLE_MS = 400;
+  private readonly MIN_VISIBLE_MS = 200;
   private shownAt = 0;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
 

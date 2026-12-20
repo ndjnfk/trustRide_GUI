@@ -91,15 +91,10 @@ export class Header {
     }
 
 
-this.hasActiveRides = this.rideService.getUserRides().pipe(
+this.hasActiveRides = this.rideService.getUserRides(true).pipe(
   map((res: any) => {
     const rides = res.data || [];
-
-    return rides.some((r: any) => {
-      const status = (r.status || '').trim().toLowerCase();
-
-      return status === 'active';
-    });
+    return rides.some((r: any) => (r.status || '').trim().toLowerCase() === 'active');
   })
 );
   }

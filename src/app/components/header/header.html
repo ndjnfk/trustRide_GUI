@@ -72,10 +72,10 @@
                 <span class="header__live-count">Live</span>
             </div>
 
-            <!-- Search rides — logged-out visitors ko bhi dikhta hai, par click par
-                 authGuard login par bhejta hai. Sirf icon, kyunki header pehle hi bhara hai. -->
+            <!-- Search rides — sirf logged-in users ko -->
             <a class="header__btn-search" routerLink="/search-rides" routerLinkActive="header__btn-search--active"
-               (click)="closeMobileMenu()" aria-label="Search rides" title="Search rides">
+               (click)="closeMobileMenu()" aria-label="Search rides" title="Search rides"
+               *ngIf="isLoggedIn()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
