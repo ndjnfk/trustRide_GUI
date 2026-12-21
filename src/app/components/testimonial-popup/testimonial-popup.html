@@ -1,0 +1,10 @@
+@if (open()) {
+  <div class="backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Share your testimonial">
+      <button type="button" class="close keep-live" (click)="open.set(false)" aria-label="Close">&times;</button>
+      <h2>Share your experience</h2>
+      <app-testimonial-form (submitted)="open.set(false)" />
+      <button type="button" class="later keep-live" (click)="open.set(false)">Maybe later</button>
+    </div>
+  </div>
+}

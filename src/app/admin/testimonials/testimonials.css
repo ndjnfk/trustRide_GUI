@@ -1,0 +1,30 @@
+/* Layout (sidebar ke saath margin) registration-limit.css se aata hai */
+.at-container { width: 100%; max-width: 1000px; margin: 0 auto; }
+.at-list { list-style: none; padding: 0; margin: 0; }
+.at-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.at-filters button { padding: 8px 18px; border: 1px solid #e5e7eb; background: #fff; color: #475569;
+  border-radius: 999px; font-weight: 600; }
+.at-filters button.active { background: #0057ff; border-color: #0057ff; color: #fff; }
+.at-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 8px; padding: 12px 16px;
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.at-list button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-bottom: 8px;
+  padding: 12px 16px; text-align: left; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.at-list button:hover { border-color: #93c5fd; background: #f8fafc; }
+.at-name { font-weight: 700; color: #111827; min-width: 160px; }
+.at-meta { color: #6b7280; font-size: 13px; }
+.at-list .at-meta:first-of-type { flex: 1; }
+.at-type { padding: 2px 9px; font-size: 11px; font-weight: 600; text-transform: capitalize; color: #475569;
+  background: #f1f5f9; border-radius: 999px; }
+.at-backdrop { position: fixed; inset: 0; z-index: 1060; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(0, 21, 54, 0.55); }
+.at-modal { position: relative; width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto; padding: 24px;
+  background: #fff; border-radius: 16px; }
+.at-modal h2 { font-size: 1.25rem; margin: 0 40px 2px 0; }
+.at-close { position: absolute; top: 10px; right: 14px; border: 0; background: transparent; font-size: 1.8rem;
+  line-height: 1; color: #6b7280; }
+.at-item { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+.at-item p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.7; }
+.at-item video { width: 100%; max-height: 300px; background: #000; border-radius: 10px; }
+.at-item audio { width: 100%; }
+.at-delete { margin-top: 10px; padding: 6px 16px; border: 1px solid #fca5a5; background: #fee2e2; color: #b91c1c;
+  border-radius: 8px; font-weight: 600; }

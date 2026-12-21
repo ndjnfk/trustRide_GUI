@@ -180,6 +180,7 @@ getInitials(name: string): string {
     // { label: 'Company Members', route: '/company-members', icon: 'users' },
     { label: 'Rating', route: '/rating-show', icon: 'star' },
     // { label: 'My Job Posts', route: '/careers/mine', icon: 'briefcase' },
+    { label: 'Testimonials', route: '/testimonials', icon: 'star' },
     // EV Charging Points hamesha last me
     { label: 'EV Charging Points', route: '/ev-points', icon: 'bolt' },
     // Update Rides / User Preferences Matched filhaal band — laptop dropdown

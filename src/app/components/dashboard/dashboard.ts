@@ -7,9 +7,11 @@ import { AuthHelper } from '../../helpers/auth-helper';
 import { getSkippedReviewRides } from '../../helpers/review-skip';
 import { LocationService } from '../../services/location-service';
 
+import { TestimonialList } from '../testimonial-list/testimonial-list';
+
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, RouterModule, HttpClientModule],
+  imports: [CommonModule, RouterModule, HttpClientModule, TestimonialList],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

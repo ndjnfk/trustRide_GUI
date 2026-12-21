@@ -12,6 +12,7 @@ import {
 } from '@angular/router';
 import { Header } from './components/header/header';
 import { Footer } from './components/footer/footer';
+import { TestimonialPopup } from './components/testimonial-popup/testimonial-popup';
 import { LoaderServices } from './services/loader-services';
 import { AppModeService } from './services/app-mode';
 import { AsyncPipe } from '@angular/common';
@@ -26,7 +27,7 @@ import { AuthHelper } from './helpers/auth-helper';
 
 @Component({
   selector: 'app-root',
-    imports: [CommonModule,AsyncPipe, RouterOutlet, RouterLink, Header,Footer,CartFab],
+    imports: [CommonModule,AsyncPipe, RouterOutlet, RouterLink, Header,Footer,CartFab,TestimonialPopup],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

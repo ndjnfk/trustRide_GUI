@@ -207,7 +207,7 @@ Professionals, By the Professionals</p>
 
   <!-- Sticky footer ad — admin panel se (Banners, placement "Footer ad").
        Active footer ad na ho to kuch render nahi hota. Arrow se user hide/show kar sakta hai. -->
-  <div class="footer-ad" *ngIf="ad" [class.footer-ad--collapsed]="adCollapsed"
+  <div class="footer-ad" *ngIf="ad" [class.footer-ad--collapsed]="adCollapsed" [class.footer-ad--no-intro]="adNoIntro"
        [class.footer-ad--full]="ad.layout === 'full' && ad.image_url">
     <button type="button"
             class="footer-ad__toggle"
@@ -310,6 +310,10 @@ Professionals, By the Professionals</p>
           <path d="M5 17h14l-1.5-5.5a2 2 0 0 0-1.93-1.5H8.43a2 2 0 0 0-1.93 1.5L5 17z"/>
           <circle cx="7.5" cy="17.5" r="1.5"/>
           <circle cx="16.5" cy="17.5" r="1.5"/>
+        </svg>
+        <!-- Testimonials -->
+        <svg *ngIf="item.key === 'testimonials'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
         </svg>
         <!-- Chat -->
         <svg *ngIf="item.key === 'chat'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

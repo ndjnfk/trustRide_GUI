@@ -464,6 +464,10 @@ background: rgba(59, 130, 246, 0.12);
   }
 }
 
+.footer-ad--no-intro {
+  animation: none;
+}
+
 .footer-ad--collapsed {
   transform: translate(-50%, var(--ad-height));
 }
@@ -583,7 +587,9 @@ background: rgba(59, 130, 246, 0.12);
 
 /* Editor wala banner: strip ki height image ke ratio se, taaki kuch na kate */
 .footer-ad.footer-ad--full {
-  --ad-height: calc(min(1100px, 100vw) / 10);
+  /* 1100 se 880 — image ke andar ka text bhi utna hi chhota dikhta hai */
+  width: min(880px, 100%);
+  --ad-height: calc(min(880px, 100vw) / 10);
 }
 
 .footer-ad--full .footer-ad__banner {

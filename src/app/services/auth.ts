@@ -1,3 +1,4 @@
+import { TESTIMONIAL_PROMPT_KEY } from './testimonial-service';
 import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { catchError, from, Observable, switchMap, tap, throwError } from 'rxjs'
@@ -69,6 +70,7 @@ export class AuthService {
         if (res.token) {
        
           AuthHelper.setToken(res.token)
+          sessionStorage.setItem(TESTIMONIAL_PROMPT_KEY, '1')
         }
       })
     )

@@ -101,6 +101,10 @@
       <span class="nav-icon">💬</span>
       <span class="nav-label">TrustRide Group</span>
     </a>
+    <a *ngIf="can('testimonials')" routerLink="/admin/testimonials" routerLinkActive="active" (click)="closeSidebar()">
+      <span class="nav-icon">⭐</span>
+      <span class="nav-label">Testimonials</span>
+    </a>
     <a *ngIf="can('reset_security')" routerLink="/admin/reset-security" routerLinkActive="active" (click)="closeSidebar()">
       <span class="nav-icon">🔑</span>
       <span class="nav-label">Reset Security</span>

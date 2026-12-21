@@ -2,7 +2,11 @@
 export const environment = {
   production: false,
   // apiUrl: 'http://localhost:3333',   // AdonisJS dev server
-  apiUrl: 'https://trustridesre.com/api',   // production (AdonisJS)
+  // `ng serve` (port 4200) par local API, baaki sab jagah production.
+  apiUrl:
+    typeof location !== 'undefined' && location.port === '4200'
+      ? 'http://localhost:3333'
+      : 'https://trustridesre.com/api',
   // apiUrl: 'http://34.207.242.45:3333/',   // AdonisJS dev server
   // apiUrl:'https://bsf2020.fun/api'
   // apiUrl: 'https://trustridesre.com/new-design/api',

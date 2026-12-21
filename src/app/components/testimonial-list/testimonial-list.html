@@ -1,0 +1,77 @@
+@if (items().length) {
+  <section class="t-wrap" #top>
+    <h2>{{ heading() }}</h2>
+    <div class="t-grid">
+      @for (t of items(); track t._id) {
+        <article class="t-card">
+          <div class="t-banner"><span aria-hidden="true">&rdquo;</span></div>
+          <div class="t-avatar">
+            @if (t.photo_url) {
+              <img [src]="mediaUrl(t.photo_url)" [alt]="t.user_name" />
+            } @else {
+              <b>{{ initial(t.user_name) }}</b>
+            }
+          </div>
+          <div class="t-body">
+            <h3>{{ t.user_name || 'TrustRide member' }}</h3>
+            <small>{{ t.created_at | date: 'mediumDate' }}</small>
+            <hr />
+            @if (t.type === 'video') {
+              <video controls preload="metadata" playsinline [src]="mediaUrl(t.media_url)"></video>
+            }
+            @if (t.type === 'audio') {
+              <audio controls preload="none" [src]="mediaUrl(t.media_url)"></audio>
+            }
+            @if (t.message) {
+              <p class="t-text">{{ t.message }}</p>
+              <button type="button" class="t-see keep-live" (click)="selected.set(t)">See more &rarr;</button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    @if (paged() && pages() > 1) {
+      <nav class="pager" aria-label="Testimonial pages">
+        @if (page() > 1) {
+          <button type="button" class="keep-live" (click)="go(page() - 1, top)">&larr; Previous</button>
+        }
+        @if (page() < pages()) {
+          <button type="button" class="more keep-live" (click)="go(page() + 1, top)">Show more &rarr;</button>
+        }
+      </nav>
+    }
+  </section>
+} @else if (paged() && loaded()) {
+  <p class="t-empty">No testimonials yet. Be the first to share one.</p>
+}
+
+@if (selected(); as t) {
+  <div class="t-backdrop" (click)="selected.set(null)">
+    <div class="t-modal" role="dialog" aria-modal="true" [attr.aria-label]="t.user_name" (click)="$event.stopPropagation()">
+      <header>
+        <div class="t-avatar">
+          @if (t.photo_url) {
+            <img [src]="mediaUrl(t.photo_url)" [alt]="t.user_name" />
+          } @else {
+            <b>{{ initial(t.user_name) }}</b>
+          }
+        </div>
+        <div>
+          <h3>{{ t.user_name || 'TrustRide member' }}</h3>
+          <small>{{ t.created_at | date: 'mediumDate' }}</small>
+        </div>
+        <button type="button" class="t-close keep-live" (click)="selected.set(null)" aria-label="Close">&times;</button>
+      </header>
+      <div class="t-full">
+        <span class="t-quote" aria-hidden="true">&ldquo;</span>
+        @if (t.type === 'video') {
+          <video controls preload="metadata" playsinline [src]="mediaUrl(t.media_url)"></video>
+        }
+        @if (t.type === 'audio') {
+          <audio controls preload="none" [src]="mediaUrl(t.media_url)"></audio>
+        }
+        <p>{{ t.message }}</p>
+      </div>
+    </div>
+  </div>
+}

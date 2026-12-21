@@ -19,6 +19,7 @@ export const ADMIN_TABS: { key: string; label: string; route: string }[] = [
   { key: 'ride_pricing', label: 'Ride Pricing', route: '/admin/ride-pricing' },
   { key: 'registration_limit', label: 'Registration Limit', route: '/admin/registration-limit' },
   { key: 'trustride_group', label: 'TrustRide Group', route: '/admin/trustride-group' },
+  { key: 'testimonials', label: 'Testimonials', route: '/admin/testimonials' },
   { key: 'reset_security', label: 'Reset Security', route: '/admin/reset-security' },
 ];
 

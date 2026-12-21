@@ -1,0 +1,75 @@
+<div class="admin-wrapper">
+  <app-side-bar></app-side-bar>
+  <main class="admin-main">
+    <div class="at-container">
+      <h1 class="page-title mb-3">Testimonials</h1>
+
+      @if (loading()) {
+        <p>Loading…</p>
+      } @else if (error()) {
+        <p class="text-danger">{{ error() }}</p>
+      } @else {
+        <div class="at-filters">
+          <button type="button" [class.active]="filter() === 'added'" (click)="filter.set('added')">
+            Added ({{ users().length }})
+          </button>
+          <button type="button" [class.active]="filter() === 'pending'" (click)="filter.set('pending')">
+            Not added ({{ pending().length }})
+          </button>
+        </div>
+
+        @if (filter() === 'pending') {
+          <ul class="at-list">
+            @for (u of pending(); track u.user_id) {
+              <li class="at-row">
+                <span class="at-name">{{ u.name || 'Unknown user' }}</span>
+                <span class="at-meta">{{ u.email }}@if (u.phone) { · {{ u.phone }} }</span>
+              </li>
+            } @empty {
+              <li>Every user has added a testimonial.</li>
+            }
+          </ul>
+        } @else {
+        <ul class="at-list">
+          @for (u of users(); track u.user_id) {
+            <li>
+              <button type="button" (click)="selected.set(u)">
+                <span class="at-name">{{ u.name || 'Unknown user' }}</span>
+                <span class="at-meta">{{ u.email }}@if (u.phone) { · {{ u.phone }} }</span>
+                <span class="at-type">{{ u.testimonials[0].type }}</span>
+                <span class="at-meta">{{ u.testimonials[0].created_at | date: 'mediumDate' }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li>No testimonials yet.</li>
+          }
+        </ul>
+        }
+      }
+    </div>
+  </main>
+</div>
+
+@if (selected(); as u) {
+  <div class="at-backdrop" (click)="selected.set(null)">
+    <div class="at-modal" role="dialog" aria-modal="true" [attr.aria-label]="u.name" (click)="$event.stopPropagation()">
+      <button type="button" class="at-close" (click)="selected.set(null)" aria-label="Close">&times;</button>
+      <h2>{{ u.name || 'Unknown user' }}</h2>
+      <small class="at-meta">{{ u.email }}</small>
+
+      @for (t of u.testimonials; track t._id) {
+        <div class="at-item">
+          <small class="at-meta">{{ t.created_at | date: 'medium' }}</small>
+          @if (t.type === 'video') {
+            <video controls preload="metadata" playsinline [src]="mediaUrl(t.media_url)"></video>
+          }
+          @if (t.type === 'audio') {
+            <audio controls preload="none" [src]="mediaUrl(t.media_url)"></audio>
+          }
+          <p>{{ t.message || 'No text written.' }}</p>
+          <button type="button" class="at-delete" (click)="remove(t)">Delete</button>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -315,6 +315,14 @@
   </div>
 </section>
 
+<!-- ══ TESTIMONIALS ══ -->
+<app-testimonial-list [limit]="6" [paged]="false" />
+<div class="text-center pb-4">
+  <a class="btn btn-outline-primary rounded-pill" routerLink="/testimonials">
+    {{ isLoggedIn() ? 'Share your testimonial' : 'See testimonials' }}
+  </a>
+</div>
+
 <!-- ══ APP DOWNLOAD ══ -->
 <!-- <section class="app-banner reveal">
   <div>

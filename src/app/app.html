@@ -9,6 +9,9 @@
 }
 <router-outlet></router-outlet>
 
+<!-- Login ke baad testimonial popup -->
+<app-testimonial-popup *ngIf="!isAdminRoute"></app-testimonial-popup>
+
 <!-- Floating cart button — only on the marketplace storefront -->
 <app-cart-fab *ngIf="isMarketplaceRoute"></app-cart-fab>
 

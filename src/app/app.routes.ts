@@ -53,6 +53,12 @@ export const routes: Routes = [
     path: 'get-ride',
     loadComponent: () => import('../app/components/my-ride/my-ride').then((m) => m.MyRide),
   },
+  // Testimonials — list public, submit sirf login ke baad
+  {
+    path: 'testimonials',
+    loadComponent: () =>
+      import('../app/components/testimonials/testimonials').then((m) => m.Testimonials),
+  },
   {
     path: 'create-ticket',
     loadComponent: () =>
@@ -246,6 +252,13 @@ export const routes: Routes = [
     data: { permission: 'trustride_group' },
     loadComponent: () =>
       import('../app/admin/trustride-group/trustride-group').then((m) => m.TrustRideGroup),
+  },
+  {
+    path: 'admin/testimonials',
+    canActivate: [adminGuard],
+    data: { permission: 'testimonials' },
+    loadComponent: () =>
+      import('../app/admin/testimonials/testimonials').then((m) => m.AdminTestimonials),
   },
   {
     path: 'admin/reset-security',

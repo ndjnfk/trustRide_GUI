@@ -1,0 +1,23 @@
+<form (ngSubmit)="submit()">
+  <div class="tabs">
+    @for (t of types; track t) {
+      <button type="button" [class.active]="type() === t" (click)="setType(t)">{{ t }}</button>
+    }
+  </div>
+
+  @if (type() !== 'text') {
+    <label class="file">
+      <span>{{ keepsOldFile() ? 'Choose a new ' + type() + ' file only to replace the current one' : 'Choose ' + type() + ' file' }} (max {{ maxMb() }} MB)</span>
+      <input #fileInput type="file" [accept]="type() + '/*'" (change)="onFile($event)" />
+    </label>
+  }
+
+  <textarea name="message" rows="4" maxlength="1000" [(ngModel)]="message"
+    [placeholder]="type() === 'text' ? 'Write your testimonial (at least 10 characters)' : 'Add a short note (optional)'"></textarea>
+
+  <p class="hint">Your name, profile photo and testimonial will be visible to everyone on the site.</p>
+
+  <button type="submit" class="submit" [disabled]="!canSubmit()">
+    {{ submitting() ? 'Uploading…' : existing() ? 'Update' : 'Submit' }}
+  </button>
+</form>

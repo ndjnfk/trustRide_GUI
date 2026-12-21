@@ -40,6 +40,7 @@ export class Footer implements OnInit {
       { label: 'My Ride',    route: '/get-ride' },
       { label: 'EV Charging Points', route: '/ev-points' },
       { label: 'List your EV charger', route: '/ev-points/add' },
+      { label: 'Testimonials', route: '/testimonials' },
       // { label: 'Analytics',    route: '/analytics' },
     ],
     company: [
@@ -81,22 +82,27 @@ export class Footer implements OnInit {
     // One-to-one chat (/chat) band — Chat tab ab TrustRide group chat kholta hai
     // Group Chat tab filhaal band — wapas chahiye to uncomment karo
     { key: 'chat',        label: 'Group Chat',  route: '/group-chat' },
+    { key: 'testimonials', label: 'Reviews',    route: '/testimonials' },
     { key: 'profile',     label: 'Profile',     route: '/about-you' },
   ];
 
   // Footer ad — admin panel ke banners se aata hai. Har banner sirf yahin
   // (footer me) dikhta hai, home page par nahi.
-  // Koi active footer ad na ho to kuch nahi dikhta. Har baar site khulne par
-  // open dikhta hai (neeche se slide-up), user arrow se hide/show kar sakta hai.
+  // Koi active footer ad na ho to kuch nahi dikhta. User arrow se band kare to
+  // wahi ad reload par band hi rehta hai; admin naya banner daale to phir khulta hai.
   ad: FooterAd | null = null;
   readonly imageBase = environment.apiUrl;
   adCollapsed = false;
+  /** Pehle se band ad par slide-up animation nahi (warna ek pal ke liye jhalakta). */
+  adNoIntro = false;
+  private readonly closedAdKey = 'footer_ad_closed';
 
   ngOnInit(): void {
     this.http.get<{ banners: FooterAd[] }>(`${environment.apiUrl}/banners?placement=all`).subscribe({
       next: (res) => {
         // Ek waqt me ek hi sticky ad — sabse naya active wala.
         this.ad = res?.banners?.[0] ?? null;
+        this.adCollapsed = this.adNoIntro = !!this.ad && localStorage.getItem(this.closedAdKey) === this.ad._id;
         this.cdr.detectChanges();
       },
       // Ad side element hai — fail ho to chup-chaap kuch mat dikhao.
@@ -119,6 +125,8 @@ export class Footer implements OnInit {
 
   toggleAd(): void {
     this.adCollapsed = !this.adCollapsed;
+    if (this.adCollapsed && this.ad) localStorage.setItem(this.closedAdKey, this.ad._id);
+    else localStorage.removeItem(this.closedAdKey);
   }
 
   onNavClick(item: any): void {
