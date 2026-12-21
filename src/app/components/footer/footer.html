@@ -207,7 +207,8 @@ Professionals, By the Professionals</p>
 
   <!-- Sticky footer ad — admin panel se (Banners, placement "Footer ad").
        Active footer ad na ho to kuch render nahi hota. Arrow se user hide/show kar sakta hai. -->
-  <div class="footer-ad" *ngIf="ad" [class.footer-ad--collapsed]="adCollapsed">
+  <div class="footer-ad" *ngIf="ad" [class.footer-ad--collapsed]="adCollapsed"
+       [class.footer-ad--full]="ad.layout === 'full' && ad.image_url">
     <button type="button"
             class="footer-ad__toggle"
             (click)="toggleAd()"
@@ -226,6 +227,11 @@ Professionals, By the Professionals</p>
        (click)="onAdClick($event)"
        [attr.tabindex]="adCollapsed ? -1 : 0"
        [attr.aria-label]="ad.title">
+      <picture *ngIf="ad.layout === 'full' && ad.image_url; else splitAd">
+        <source media="(max-width: 640px)" [srcset]="imageBase + (ad.mobile_image_url || ad.image_url)" />
+        <img class="footer-ad__full" [src]="imageBase + ad.image_url" [alt]="ad.title" />
+      </picture>
+      <ng-template #splitAd>
       <img *ngIf="ad.image_url" class="footer-ad__img" [src]="imageBase + ad.image_url"
            [alt]="ad.title" loading="lazy" />
       <div class="footer-ad__text">
@@ -239,6 +245,7 @@ Professionals, By the Professionals</p>
           <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
         </svg>
       </span>
+      </ng-template>
       <span class="footer-ad__badge">Ad</span>
     </a>
   </div>

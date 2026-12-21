@@ -1,0 +1,62 @@
+<div class="bd">
+  <div class="bd-cap">Desktop / laptop</div>
+  <canvas #desktopCanvas class="bd-canvas" width="2200" height="220"></canvas>
+  <div class="bd-cap mt-3">Phone</div>
+  <canvas #phoneCanvas class="bd-canvas bd-canvas--phone" width="1200" height="200"></canvas>
+
+  <label class="form-label mt-3">Colour theme</label>
+  <div class="bd-themes">
+    <button type="button" class="bd-theme" *ngFor="let t of themes"
+      [class.bd-theme--on]="theme.key === t.key" (click)="pickTheme(t)">
+      <span class="bd-swatch" [style.background]="swatch(t)"></span>
+      {{ t.label }}
+    </button>
+  </div>
+
+  <!-- Kisi bhi field me likhte hi preview dobara banta hai -->
+  <div class="row g-2 mt-1" (input)="draw()" (change)="draw()">
+    <div class="col-12 col-md-6">
+      <label class="form-label">Company / brand</label>
+      <input type="text" class="form-control" [(ngModel)]="brand" />
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label">Badge</label>
+      <input type="text" class="form-control" [(ngModel)]="badge" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Big heading <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" maxlength="80" [(ngModel)]="heading" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Second line</label>
+      <input type="text" class="form-control" maxlength="200" [(ngModel)]="description" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Button text</label>
+      <input type="text" class="form-control" maxlength="40" [(ngModel)]="button" />
+    </div>
+    <div class="col-12">
+      <label class="form-label">Link (banner par click karne se khulega)</label>
+      <input type="text" class="form-control" maxlength="300" [(ngModel)]="link"
+        placeholder="/login ya https://trishaksha.com" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Picture (select to apply)</label>
+      <select class="form-select" [(ngModel)]="icon" [disabled]="!!photo">
+        <option *ngFor="let i of icons" [value]="i.key">{{ i.label }}</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-8">
+      <label class="form-label">Or your own photo / logo</label>
+      <div class="d-flex gap-2">
+        <input #photoInput type="file" class="form-control" accept="image/png,image/webp,image/jpeg"
+          (change)="onPhoto($event)" />
+        <button type="button" class="btn btn-outline-secondary btn-sm" *ngIf="photo"
+          (click)="removePhoto(photoInput)">Remove</button>
+      </div>
+      <small class="text-muted" *ngIf="photo">Logo / photo laga hua hai. Picture chunne ke liye pehle Remove karein.</small>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-link btn-sm p-0 mt-2" (click)="download()">Download image</button>
+</div>

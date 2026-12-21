@@ -13,6 +13,9 @@ interface FooterAd {
   button_label?: string;
   button_link?: string;
   image_url?: string | null;
+  /** 'full' = admin editor ka banner, poori strip image hi hai */
+  layout?: string;
+  mobile_image_url?: string | null;
 }
 
 @Component({

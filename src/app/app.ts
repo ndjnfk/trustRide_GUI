@@ -1,5 +1,6 @@
 import { Component, Injector, PLATFORM_ID, effect, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { SwUpdate } from '@angular/service-worker';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -46,11 +47,13 @@ export class App {
   private platformId = inject(PLATFORM_ID);
   private injector = inject(Injector);
   protected groupUnread = inject(GroupChatUnread);
+  private swUpdate = inject(SwUpdate, { optional: true });
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.groupUnread.start();
+    this.applyNewDeploys();
     this.resumeLiveTracking();
     this.syncPushNotifications();
 
@@ -80,6 +83,37 @@ export class App {
         if (navLoader) { this.loader.hide(); navLoader = false; }
       }
     });
+  }
+
+  /**
+   * Deploy ke baad service worker pehli baar purana cached app hi dikhata hai,
+   * aur purana code naye banner ko ajeeb tareeke se dikhata hai. Naya version
+   * download hote hi reload: app khulte waqt turant, baad me agle page change
+   * par (taaki bharta hua form beech me na ud jaaye).
+   */
+  private applyNewDeploys(): void {
+    const sw = this.swUpdate;
+    if (!sw?.isEnabled) return;
+
+    const startedAt = Date.now();
+    let pending = false;
+
+    sw.versionUpdates.subscribe((event) => {
+      if (event.type !== 'VERSION_READY') return;
+      if (Date.now() - startedAt < 10000) document.location.reload();
+      else pending = true;
+    });
+
+    this.router.events.subscribe((event) => {
+      if (pending && event instanceof NavigationEnd) document.location.reload();
+    });
+
+    // Tab wapas khulne par bhi naya deploy check karo
+    const check = () => sw.checkForUpdate().catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') check();
+    });
+    check();
   }
 
   /**

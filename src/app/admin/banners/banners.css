@@ -479,3 +479,8 @@
   text-transform: uppercase;
 }
 .bn-tag--place { background: #eef2ff; color: #3730a3; }
+
+.bn-thumb.bn-thumb--wide {
+  width: 260px;
+  height: 26px;
+}

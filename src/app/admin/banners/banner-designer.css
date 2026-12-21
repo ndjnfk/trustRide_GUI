@@ -1,0 +1,55 @@
+.bd {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  background: #f8fafc;
+}
+
+.bd-canvas {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+}
+
+.bd-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bd-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 2px solid #e5e7eb;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.bd-theme--on {
+  border-color: #4f46e5;
+}
+
+.bd-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.bd-canvas--phone {
+  max-width: 390px;
+}
+
+.bd-cap {
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #64748b;
+}

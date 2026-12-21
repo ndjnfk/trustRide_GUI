@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { Ride } from '../../services/ride';
 import { AuthHelper } from '../../helpers/auth-helper';
 import { getSkippedReviewRides } from '../../helpers/review-skip';
+import { LocationService } from '../../services/location-service';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,9 +14,15 @@ import { getSkippedReviewRides } from '../../helpers/review-skip';
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
+  /** Route card — API aane se pehle ki value */
+  routeCount = 12;
+  cityCount = 4;
+
   constructor(
     private router: Router,
-    private rideService: Ride
+    private rideService: Ride,
+    private locationService: LocationService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   isLoggedIn(): boolean {
@@ -25,6 +32,18 @@ export class Dashboard {
   ngOnInit(): void {
     // Fonts (Sora, Tabler Icons) already loaded in index.html — no dynamic load needed
     this.checkPendingReviews();
+    this.loadRouteSummary();
+  }
+
+  /** Admin nayi city jode to card apne aap badal jaata hai. */
+  private loadRouteSummary(): void {
+    this.locationService.getCities().subscribe((cities) => {
+      if (cities.length < 2) return;
+      // Har city se har doosri city: aana aur jaana alag route
+      this.routeCount = cities.length * (cities.length - 1);
+      this.cityCount = cities.length;
+      this.cdr.markForCheck();
+    });
   }
 
   goToCreateRide(): void {
