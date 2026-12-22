@@ -17,7 +17,8 @@ const splash = '<div id="splash" role="status" aria-label="Loading" style="posit
 
 function render(path) {
   const p = pages[path]
-  const head = `<meta name="description" content="${p.description}"><link rel="canonical" href="${site}${path}"><script type="application/ld+json">${schema}</script>`
+  const kw = p.keywords ? `<meta name="keywords" content="${p.keywords}">` : ''
+  const head = `<meta name="description" content="${p.description}">${kw}<link rel="canonical" href="${site}${path}"><script type="application/ld+json">${schema}</script>`
   const body = `<app-root>${splash}<main style="padding:24px"><h1>${p.h1}</h1><p>${p.description}</p><nav><ul>${nav}</ul></nav></main></app-root>`
   const out = base
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${p.title}</title>`)
